@@ -462,13 +462,21 @@ void main() {
       final payload = HomeWidgetService.buildPayload(
         today: today,
         zoneDisplayLabel: 'WLY01 • Kuala Lumpur',
+        zoneCode: 'WLY01',
+        zoneLocation: 'Kuala Lumpur',
         nowMyt: DateTime(2027, 1, 1, 8, 15),
         qiblaBearingDegrees: 292.5,
         mode: HomeWidgetMode.invisible,
         colorPreset: HomeWidgetColorPreset.cyanGold,
       );
 
-      // Semasa 8:15 AM -> waktu Dhuha mesti disorot!
+      // Pastikan tepat 4 saiz widget (4x1, 2x2, 4x2, 4x4) & 5 mod kaca
+      expect(HomeWidgetSize.values.length, 4);
+      expect(HomeWidgetMode.values.length, 5);
+      expect(payload['zone_code'], 'WLY01');
+      expect(payload['zone_location'], 'Kuala Lumpur');
+      expect(payload['hijri_date'], '22 Rejab 1448H');
+      expect(payload['date_malay_short'], 'Jumaat, 1 Jan 2027');
       expect(payload['current_key'], 'dhuha');
       expect(payload['widget_theme_mode'], 'invisible');
       expect(payload['widget_color_preset'], 'cyan_gold');
@@ -483,6 +491,7 @@ void main() {
       expect(payload['time_isha'], '8:31 PM');
       // 2027-01-01 05:54 MYT (UTC+8) == 1798754040s == 1798754040000ms
       expect(payload['ms_imsak'], 1798754040000);
+      expect(payload['ms_fajr_tomorrow'], isA<int>());
     });
   });
 
@@ -537,9 +546,9 @@ void main() {
     await tester.pump();
     expect(find.text('Kalendar Hijri & Puasa'), findsOneWidget);
 
-    // Tab Azan
-    await tester.tap(find.text('Azan'));
+    // Tab Tetapan (dahulunya Azan)
+    await tester.tap(find.text('Tetapan'));
     await tester.pump();
-    expect(find.text('Notifikasi Azan & JAKIM'), findsOneWidget);
+    expect(find.text('Tetapan, Azan & Widget'), findsOneWidget);
   });
 }

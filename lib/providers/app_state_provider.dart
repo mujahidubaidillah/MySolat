@@ -76,8 +76,8 @@ class AppStateProvider extends ChangeNotifier {
 
   NotificationSettings notificationSettings = NotificationSettings.defaults();
   DeviceAudioState deviceAudioState = DeviceAudioState.fallback;
-  HomeWidgetMode widgetMode = HomeWidgetMode.auto;
-  HomeWidgetColorPreset widgetColorPreset = HomeWidgetColorPreset.auto;
+  HomeWidgetMode widgetMode = HomeWidgetMode.dark;
+  HomeWidgetColorPreset widgetColorPreset = HomeWidgetColorPreset.cyanGold;
   Set<String> favoriteDoaIds = {};
   double arabicFontSize = 24.0;
 
@@ -218,16 +218,9 @@ class AppStateProvider extends ChangeNotifier {
 
     deviceAudioState = await AudioControlService.getAudioState();
 
-    final savedWidgetMode = prefs.getString(_prefWidgetMode);
-    widgetMode = HomeWidgetMode.values.firstWhere(
-      (m) => m.key == savedWidgetMode,
-      orElse: () => HomeWidgetMode.auto,
-    );
-    final savedWidgetColor = prefs.getString(_prefWidgetColor);
-    widgetColorPreset = HomeWidgetColorPreset.values.firstWhere(
-      (c) => c.key == savedWidgetColor,
-      orElse: () => HomeWidgetColorPreset.auto,
-    );
+    widgetMode = HomeWidgetMode.fromKey(prefs.getString(_prefWidgetMode));
+    widgetColorPreset =
+        HomeWidgetColorPreset.fromKey(prefs.getString(_prefWidgetColor));
 
     favoriteDoaIds = (prefs.getStringList(_prefFavoriteDuas) ?? []).toSet();
     arabicFontSize = prefs.getDouble(_prefArabicFontSize) ?? 24.0;
@@ -462,7 +455,10 @@ class AppStateProvider extends ChangeNotifier {
       unawaited(
         HomeWidgetService.syncHomeWidgets(
           today: todayPrayer!,
+          tomorrow: tomorrowPrayer,
           zoneDisplayLabel: activeZoneDisplayLabel,
+          zoneCode: activeZone.code,
+          zoneLocation: localityName ?? activeZone.negeri,
           nowMyt: nowMyt,
           fasting: fastingInfo,
           qiblaBearingDegrees: qiblaBearingDegrees,
@@ -632,7 +628,10 @@ class AppStateProvider extends ChangeNotifier {
       unawaited(
         HomeWidgetService.syncHomeWidgets(
           today: todayPrayer!,
+          tomorrow: tomorrowPrayer,
           zoneDisplayLabel: activeZoneDisplayLabel,
+          zoneCode: activeZone.code,
+          zoneLocation: localityName ?? activeZone.negeri,
           nowMyt: MalaysiaTime.now(),
           fasting: fastingInfo,
           qiblaBearingDegrees: qiblaBearingDegrees,
@@ -657,7 +656,10 @@ class AppStateProvider extends ChangeNotifier {
       unawaited(
         HomeWidgetService.syncHomeWidgets(
           today: todayPrayer!,
+          tomorrow: tomorrowPrayer,
           zoneDisplayLabel: activeZoneDisplayLabel,
+          zoneCode: activeZone.code,
+          zoneLocation: localityName ?? activeZone.negeri,
           nowMyt: MalaysiaTime.now(),
           fasting: fastingInfo,
           qiblaBearingDegrees: qiblaBearingDegrees,

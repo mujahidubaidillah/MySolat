@@ -11,5 +11,5 @@
         android:layout_height="match_parent"
         android:adjustViewBounds="false"
         android:contentDescription="Widget Waktu Solat MySolat"
-        android:scaleType="fitXY" />
+        android:scaleType="fitCenter" />
 </FrameLayout>

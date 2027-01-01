@@ -56,16 +56,15 @@ class MainActivity : FlutterActivity() {
                 }
 
                 "requestPinWidget" -> {
-                    val size = call.argument<String>("size") ?: "compact"
+                    val size = call.argument<String>("size") ?: "medium"
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                         val manager = AppWidgetManager.getInstance(applicationContext)
                         if (manager.isRequestPinAppWidgetSupported) {
                             val providerClass = when (size) {
-                                "strip" -> NoorSolatStripWidgetProvider::class.java
-                                "mini" -> NoorSolatMiniWidgetProvider::class.java
-                                "compact" -> NoorSolatCompactWidgetProvider::class.java
+                                "miniPill", "strip" -> NoorSolatStripWidgetProvider::class.java
+                                "small", "mini" -> NoorSolatMiniWidgetProvider::class.java
                                 "large" -> NoorSolatLargeWidgetProvider::class.java
-                                else -> NoorSolatMediumWidgetProvider::class.java
+                                else -> NoorSolatCompactWidgetProvider::class.java
                             }
                             val provider = ComponentName(applicationContext, providerClass)
                             val requested = manager.requestPinAppWidget(provider, null, null)

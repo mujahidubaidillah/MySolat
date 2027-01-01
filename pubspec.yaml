@@ -1,7 +1,7 @@
 name: noor_solat
 description: "MySolat — Aplikasi Waktu Solat Rasmi JAKIM Malaysia, Auto-GPS Zon, Mod Puasa, Notifikasi Azan Tersuai, Kompas Kiblat, Doa Harian, Kalendar Hijri & Widget Material You."
 publish_to: 'none'
-version: 1.0.5+6
+version: 1.0.6+7
 
 environment:
   sdk: ^3.14.0

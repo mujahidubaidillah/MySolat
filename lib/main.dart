@@ -90,12 +90,71 @@ class _MainShellScreenState extends State<MainShellScreen>
             _selectedIndex = 2;
           });
         },
+        onOpenSettings: () {
+          setState(() {
+            _selectedIndex = 4;
+          });
+        },
       ),
       const QiblaCompassScreen(),
       DoaScreen(initialCategory: _doaInitialCategory),
       const HijriCalendarScreen(),
       const AzanSettingsScreen(),
     ];
+
+    final isWideScreen = MediaQuery.sizeOf(context).width >= 800;
+
+    if (isWideScreen) {
+      return Scaffold(
+        body: Row(
+          children: [
+            NavigationRail(
+              selectedIndex: _selectedIndex,
+              labelType: NavigationRailLabelType.all,
+              onDestinationSelected: (index) {
+                setState(() {
+                  _selectedIndex = index;
+                });
+              },
+              destinations: const [
+                NavigationRailDestination(
+                  icon: Icon(Icons.access_time_outlined),
+                  selectedIcon: Icon(Icons.access_time_filled_rounded),
+                  label: Text('Solat'),
+                ),
+                NavigationRailDestination(
+                  icon: Icon(Icons.explore_outlined),
+                  selectedIcon: Icon(Icons.explore_rounded),
+                  label: Text('Kiblat'),
+                ),
+                NavigationRailDestination(
+                  icon: Icon(Icons.menu_book_outlined),
+                  selectedIcon: Icon(Icons.menu_book_rounded),
+                  label: Text('Doa'),
+                ),
+                NavigationRailDestination(
+                  icon: Icon(Icons.calendar_month_outlined),
+                  selectedIcon: Icon(Icons.calendar_month_rounded),
+                  label: Text('Takwim'),
+                ),
+                NavigationRailDestination(
+                  icon: Icon(Icons.settings_outlined),
+                  selectedIcon: Icon(Icons.settings_rounded),
+                  label: Text('Tetapan'),
+                ),
+              ],
+            ),
+            const VerticalDivider(width: 1),
+            Expanded(
+              child: IndexedStack(
+                index: _selectedIndex,
+                children: screens,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
 
     return Scaffold(
       body: IndexedStack(
@@ -131,9 +190,9 @@ class _MainShellScreenState extends State<MainShellScreen>
             label: 'Takwim',
           ),
           NavigationDestination(
-            icon: Icon(Icons.notifications_outlined),
-            selectedIcon: Icon(Icons.notifications_active_rounded),
-            label: 'Azan',
+            icon: Icon(Icons.settings_outlined),
+            selectedIcon: Icon(Icons.settings_rounded),
+            label: 'Tetapan',
           ),
         ],
       ),

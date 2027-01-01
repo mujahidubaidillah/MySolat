@@ -7,13 +7,13 @@ import android.content.Intent
 import android.os.Bundle
 
 /**
- * Widget Saiz Bar Nipis (4x1) — Kapsul langsing dengan garis masa 8 waktu & sorotan semasa.
+ * 1. Widget 4x1 Mini Pill (Kapsul Ultra-Padat) — Lengkungan 5 waktu fardhu, teks Imsak/Syuruk/Dhuha & tab Kiblat.
  */
 class NoorSolatStripWidgetProvider : AppWidgetProvider() {
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
         for (id in appWidgetIds) {
             val opts = appWidgetManager.getAppWidgetOptions(id)
-            NoorSolatWidgetRenderer.updateSingleWidget(context, appWidgetManager, id, WidgetSize.STRIP, opts)
+            NoorSolatWidgetRenderer.updateSingleWidget(context, appWidgetManager, id, WidgetSize.MINI_PILL, opts)
         }
     }
 
@@ -23,18 +23,18 @@ class NoorSolatStripWidgetProvider : AppWidgetProvider() {
         appWidgetId: Int,
         newOptions: Bundle,
     ) {
-        NoorSolatWidgetRenderer.updateSingleWidget(context, appWidgetManager, appWidgetId, WidgetSize.STRIP, newOptions)
+        NoorSolatWidgetRenderer.updateSingleWidget(context, appWidgetManager, appWidgetId, WidgetSize.MINI_PILL, newOptions)
     }
 }
 
 /**
- * Widget Saiz Mini (2x2) — Lengkungan langit waktu solat + sorotan semasa + Imsak, Dhuha & Kiblat.
+ * 2. Widget 2x2 Small (Segi Empat Padat) — Lengkungan 5 waktu fardhu, teks Imsak/Syuruk/Dhuha & kaki lengkap.
  */
 class NoorSolatMiniWidgetProvider : AppWidgetProvider() {
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
         for (id in appWidgetIds) {
             val opts = appWidgetManager.getAppWidgetOptions(id)
-            NoorSolatWidgetRenderer.updateSingleWidget(context, appWidgetManager, id, WidgetSize.MINI, opts)
+            NoorSolatWidgetRenderer.updateSingleWidget(context, appWidgetManager, id, WidgetSize.SMALL_2X2, opts)
         }
     }
 
@@ -44,18 +44,19 @@ class NoorSolatMiniWidgetProvider : AppWidgetProvider() {
         appWidgetId: Int,
         newOptions: Bundle,
     ) {
-        NoorSolatWidgetRenderer.updateSingleWidget(context, appWidgetManager, appWidgetId, WidgetSize.MINI, newOptions)
+        NoorSolatWidgetRenderer.updateSingleWidget(context, appWidgetManager, appWidgetId, WidgetSize.SMALL_2X2, newOptions)
     }
 }
 
 /**
- * Widget Saiz Kompak (4x2) — Lengkungan langit kesemua 8 waktu JAKIM termasuk Imsak & Dhuha.
+ * 3. Widget 4x2 Medium (Paparan Lebar Utama) — Lengkungan 5 waktu fardhu lapang, pil Imsak/Syuruk/Dhuha & footer 3-bahagian.
+ * Turut mengurus siaran kemas kini masa nyata untuk kesemua widget MySolat.
  */
 class NoorSolatCompactWidgetProvider : AppWidgetProvider() {
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
         for (id in appWidgetIds) {
             val opts = appWidgetManager.getAppWidgetOptions(id)
-            NoorSolatWidgetRenderer.updateSingleWidget(context, appWidgetManager, id, WidgetSize.COMPACT, opts)
+            NoorSolatWidgetRenderer.updateSingleWidget(context, appWidgetManager, id, WidgetSize.MEDIUM_4X2, opts)
         }
     }
 
@@ -65,7 +66,7 @@ class NoorSolatCompactWidgetProvider : AppWidgetProvider() {
         appWidgetId: Int,
         newOptions: Bundle,
     ) {
-        NoorSolatWidgetRenderer.updateSingleWidget(context, appWidgetManager, appWidgetId, WidgetSize.COMPACT, newOptions)
+        NoorSolatWidgetRenderer.updateSingleWidget(context, appWidgetManager, appWidgetId, WidgetSize.MEDIUM_4X2, newOptions)
     }
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -83,34 +84,13 @@ class NoorSolatCompactWidgetProvider : AppWidgetProvider() {
 }
 
 /**
- * Widget Saiz Sederhana (4x3) — Lengkungan 8 waktu JAKIM + jalur waktu berpuasa (Imsak & Berbuka).
- */
-class NoorSolatMediumWidgetProvider : AppWidgetProvider() {
-    override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
-        for (id in appWidgetIds) {
-            val opts = appWidgetManager.getAppWidgetOptions(id)
-            NoorSolatWidgetRenderer.updateSingleWidget(context, appWidgetManager, id, WidgetSize.MEDIUM, opts)
-        }
-    }
-
-    override fun onAppWidgetOptionsChanged(
-        context: Context,
-        appWidgetManager: AppWidgetManager,
-        appWidgetId: Int,
-        newOptions: Bundle,
-    ) {
-        NoorSolatWidgetRenderer.updateSingleWidget(context, appWidgetManager, appWidgetId, WidgetSize.MEDIUM, newOptions)
-    }
-}
-
-/**
- * Widget Saiz Penuh + Puasa (4x4) — Lengkungan 8 waktu, jalur puasa & kad maklumat lengkap.
+ * 4. Widget 4x4 Large (Papan Pemuka Penuh) — Lengkungan 5 waktu fardhu, bar Imsak/Syuruk/Dhuha & grid 2x2 kad kaca.
  */
 class NoorSolatLargeWidgetProvider : AppWidgetProvider() {
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
         for (id in appWidgetIds) {
             val opts = appWidgetManager.getAppWidgetOptions(id)
-            NoorSolatWidgetRenderer.updateSingleWidget(context, appWidgetManager, id, WidgetSize.LARGE, opts)
+            NoorSolatWidgetRenderer.updateSingleWidget(context, appWidgetManager, id, WidgetSize.LARGE_4X4, opts)
         }
     }
 
@@ -120,6 +100,6 @@ class NoorSolatLargeWidgetProvider : AppWidgetProvider() {
         appWidgetId: Int,
         newOptions: Bundle,
     ) {
-        NoorSolatWidgetRenderer.updateSingleWidget(context, appWidgetManager, appWidgetId, WidgetSize.LARGE, newOptions)
+        NoorSolatWidgetRenderer.updateSingleWidget(context, appWidgetManager, appWidgetId, WidgetSize.LARGE_4X4, newOptions)
     }
 }

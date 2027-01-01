@@ -18,11 +18,13 @@ import '../widgets/zone_picker_sheet.dart';
 class HomePrayerScreen extends StatelessWidget {
   final VoidCallback? onOpenFastingDuas;
   final VoidCallback? onOpenAllDuas;
+  final VoidCallback? onOpenSettings;
 
   const HomePrayerScreen({
     super.key,
     this.onOpenFastingDuas,
     this.onOpenAllDuas,
+    this.onOpenSettings,
   });
 
   @override
@@ -45,7 +47,12 @@ class HomePrayerScreen extends StatelessWidget {
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
             SliverToBoxAdapter(
-              child: _HeroHeader(state: state, today: today, fasting: fasting),
+              child: _HeroHeader(
+                state: state,
+                today: today,
+                fasting: fasting,
+                onOpenSettings: onOpenSettings,
+              ),
             ),
             if (state.errorMessage != null)
               SliverToBoxAdapter(
@@ -267,11 +274,13 @@ class _HeroHeader extends StatelessWidget {
   final AppStateProvider state;
   final DailyPrayerTime? today;
   final FastingInfo? fasting;
+  final VoidCallback? onOpenSettings;
 
   const _HeroHeader({
     required this.state,
     required this.today,
     required this.fasting,
+    this.onOpenSettings,
   });
 
   @override
@@ -312,7 +321,7 @@ class _HeroHeader extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-              // Baris Atas: Logo MySolat + Lokasi Zon JAKIM + Auto-GPS
+              // Baris Atas: Logo MySolat + Lokasi Zon JAKIM + Auto-GPS + Tetapan
               Row(
                 children: [
                   ClipRRect(
@@ -431,6 +440,35 @@ class _HeroHeader extends StatelessWidget {
                       ),
                     ),
                   ),
+                  if (onOpenSettings != null) ...[
+                    const SizedBox(width: 8),
+                    Semantics(
+                      button: true,
+                      label: 'Buka Tetapan, Azan dan Widget',
+                      child: Tooltip(
+                        message: 'Tetapan, Azan & Widget',
+                        child: Material(
+                          color: Colors.white.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(14),
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(14),
+                            onTap: onOpenSettings,
+                            child: const SizedBox(
+                              width: 46,
+                              height: 46,
+                              child: Center(
+                                child: Icon(
+                                  Icons.settings_rounded,
+                                  color: Colors.white,
+                                  size: 21,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ],
               ),
               const SizedBox(height: 18),

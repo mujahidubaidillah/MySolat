@@ -136,6 +136,27 @@ class MalaysiaTime {
     return '${malayWeekday(dt.weekday)}, ${dt.day} ${malayGregorianMonth(dt.month)} ${dt.year}';
   }
 
+  /// Format tarikh ringkas Bahasa Melayu untuk widget: 'Jumaat, 1 Jan 2027'.
+  static String formatShortMalayDate(DateTime dt) {
+    const shortMonths = [
+      '',
+      'Jan',
+      'Feb',
+      'Mac',
+      'Apr',
+      'Mei',
+      'Jun',
+      'Jul',
+      'Ogo',
+      'Sep',
+      'Okt',
+      'Nov',
+      'Dis',
+    ];
+    final m = (dt.month >= 1 && dt.month <= 12) ? shortMonths[dt.month] : '';
+    return '${malayWeekday(dt.weekday)}, ${dt.day} $m ${dt.year}';
+  }
+
   /// Parse tarikh format JAKIM seperti '01-Jan-2027' atau '2027-01-01'.
   static DateTime parseJakimDate(String raw) {
     final trimmed = raw.trim();

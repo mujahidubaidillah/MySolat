@@ -98,7 +98,7 @@ class _AzanSettingsScreenState extends State<AzanSettingsScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Notifikasi Azan & JAKIM'),
+        title: const Text('Tetapan, Azan & Widget'),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 32),
@@ -730,7 +730,7 @@ class _AzanSettingsScreenState extends State<AzanSettingsScreen> {
                       SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          'Lengkungan Langit Waktu Solat + Corak Islamik Melayu',
+                          'Widget Kaca Beku 5 Waktu + Corak Islamik Halus',
                           style: TextStyle(
                             fontWeight: FontWeight.w800,
                             fontSize: 13.5,
@@ -741,7 +741,7 @@ class _AzanSettingsScreenState extends State<AzanSettingsScreen> {
                   ),
                   const SizedBox(height: 4),
                   const Text(
-                    'Memaparkan kesemua 8 waktu JAKIM termasuk Imsak & Dhuha dengan sorotan cahaya waktu semasa, mod Tembus Pandang (Invisible), AMOLED, Gelap, Cerah, atau ikut tema telefon.',
+                    'Lengkungan orbit 5 waktu fardhu (Subuh–Isyak) dengan sasaran bercahaya pada waktu seterusnya, bar teks Imsak • Syuruk • Dhuha, tarikh Hijri, dan 5 mod kaca adaptif (Kaca Gelap, Auto, Kaca Cerah, Ultra-Lutsinar & AMOLED).',
                     style: TextStyle(
                       fontSize: 12,
                       color: AppTheme.textSecondary,
@@ -750,9 +750,9 @@ class _AzanSettingsScreenState extends State<AzanSettingsScreen> {
                   ),
                   const SizedBox(height: 14),
 
-                  // 1. Pilih Mod Paparan Widget (5 Mod termasuk Invisible)
+                  // 1. Pilih Mod Kaca Adaptif Widget (5 Mod)
                   const Text(
-                    'Mod Paparan Widget:',
+                    'Mod Kaca & Ketelusan Widget:',
                     style: TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w700,
@@ -762,20 +762,42 @@ class _AzanSettingsScreenState extends State<AzanSettingsScreen> {
                   const SizedBox(height: 8),
                   Wrap(
                     spacing: 8,
-                    runSpacing: 6,
+                    runSpacing: 8,
                     children: HomeWidgetMode.values.map((mode) {
                       final selected = state.widgetMode == mode;
                       return ChoiceChip(
                         label: Text(mode.label),
                         selected: selected,
                         selectedColor: AppTheme.emeraldDeep,
+                        materialTapTargetSize: MaterialTapTargetSize.padded,
                         labelStyle: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
                           color: selected ? Colors.white : AppTheme.textPrimary,
                         ),
                         showCheckmark: false,
-                        onSelected: (_) => state.updateWidgetMode(mode),
+                        onSelected: (_) async {
+                          final prev = state.widgetMode;
+                          if (prev == mode) return;
+                          await state.updateWidgetMode(mode);
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context)
+                              ..hideCurrentSnackBar()
+                              ..showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    'Mod widget ditukar kepada ${mode.label}.',
+                                  ),
+                                  behavior: SnackBarBehavior.floating,
+                                  action: SnackBarAction(
+                                    label: 'Buat Asal',
+                                    onPressed: () =>
+                                        state.updateWidgetMode(prev),
+                                  ),
+                                ),
+                              );
+                          }
+                        },
                       );
                     }).toList(),
                   ),
@@ -790,9 +812,9 @@ class _AzanSettingsScreenState extends State<AzanSettingsScreen> {
 
                   const Divider(height: 22),
 
-                  // 2. Pilih Tema Warna Widget (8 Warna Menarik)
+                  // 2. Pilih Tema Warna Aksen Widget (8 Warna Menarik)
                   const Text(
-                    'Pilihan Warna Aksen & Cahaya Widget:',
+                    'Pilihan Warna Aksen & Lengkungan Widget:',
                     style: TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w700,
@@ -807,9 +829,31 @@ class _AzanSettingsScreenState extends State<AzanSettingsScreen> {
                       final selected = state.widgetColorPreset == preset;
                       return InkWell(
                         borderRadius: BorderRadius.circular(14),
-                        onTap: () => state.updateWidgetColorPreset(preset),
+                        onTap: () async {
+                          final prev = state.widgetColorPreset;
+                          if (prev == preset) return;
+                          await state.updateWidgetColorPreset(preset);
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context)
+                              ..hideCurrentSnackBar()
+                              ..showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    'Warna aksen widget ditukar kepada ${preset.label}.',
+                                  ),
+                                  behavior: SnackBarBehavior.floating,
+                                  action: SnackBarAction(
+                                    label: 'Buat Asal',
+                                    onPressed: () =>
+                                        state.updateWidgetColorPreset(prev),
+                                  ),
+                                ),
+                              );
+                          }
+                        },
                         child: Container(
-                          width: 76,
+                          width: 78,
+                          constraints: const BoxConstraints(minHeight: 68),
                           padding: const EdgeInsets.symmetric(
                             horizontal: 6,
                             vertical: 8,
@@ -887,9 +931,9 @@ class _AzanSettingsScreenState extends State<AzanSettingsScreen> {
 
                   const Divider(height: 22),
 
-                  // 3. Pilih Saiz Widget (5 Saiz: 4x1, 2x2, 4x2, 4x3, 4x4)
+                  // 3. Pilih Saiz Widget (4 Saiz Rujukan: 4x1, 2x2, 4x2, 4x4)
                   const Text(
-                    'Tambah Widget ke Skrin Utama (5 Pilihan Saiz):',
+                    'Tambah Widget ke Skrin Utama (4 Pilihan Saiz):',
                     style: TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w700,
@@ -935,11 +979,19 @@ class _AzanSettingsScreenState extends State<AzanSettingsScreen> {
                             ),
                             const SizedBox(width: 8),
                             FilledButton.tonal(
+                              style: FilledButton.styleFrom(
+                                minimumSize: const Size(76, 44),
+                              ),
                               onPressed: () async {
                                 if (state.todayPrayer != null) {
                                   await HomeWidgetService.syncHomeWidgets(
                                     today: state.todayPrayer!,
-                                    zoneDisplayLabel: state.activeZoneDisplayLabel,
+                                    tomorrow: state.tomorrowPrayer,
+                                    zoneDisplayLabel:
+                                        state.activeZoneDisplayLabel,
+                                    zoneCode: state.activeZone.code,
+                                    zoneLocation: state.localityName ??
+                                        state.activeZone.negeri,
                                     nowMyt: state.currentMyt,
                                     fasting: state.fastingInfo,
                                     qiblaBearingDegrees:
@@ -953,16 +1005,18 @@ class _AzanSettingsScreenState extends State<AzanSettingsScreen> {
                                   size,
                                 );
                                 if (context.mounted) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(
-                                        pinned
-                                            ? 'Permintaan semat widget ${size.title} (${state.widgetMode.label}) dihantar.'
-                                            : 'Tekan lama skrin utama telefon > Widgets > MySolat untuk tambah ${size.title}.',
+                                  ScaffoldMessenger.of(context)
+                                    ..hideCurrentSnackBar()
+                                    ..showSnackBar(
+                                      SnackBar(
+                                        content: Text(
+                                          pinned
+                                              ? 'Permintaan semat widget ${size.title} (${state.widgetMode.label}) dihantar.'
+                                              : 'Tekan lama skrin utama telefon > Widgets > MySolat untuk tambah ${size.title}.',
+                                        ),
+                                        behavior: SnackBarBehavior.floating,
                                       ),
-                                      behavior: SnackBarBehavior.floating,
-                                    ),
-                                  );
+                                    );
                                 }
                               },
                               child: const Text(
@@ -1018,6 +1072,9 @@ class _AzanSettingsScreenState extends State<AzanSettingsScreen> {
                   SizedBox(
                     width: double.infinity,
                     child: OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(double.infinity, 44),
+                      ),
                       onPressed: state.isSyncing
                           ? null
                           : () => state.syncJakimDailyIfNeeded(force: true),
@@ -1065,7 +1122,7 @@ class _AzanSettingsScreenState extends State<AzanSettingsScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'MySolat Malaysia (v1.0.5)',
+                          'MySolat Malaysia (v1.0.6)',
                           style: TextStyle(
                             fontSize: 14.5,
                             fontWeight: FontWeight.w800,
