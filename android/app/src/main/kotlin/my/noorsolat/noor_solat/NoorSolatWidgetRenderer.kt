@@ -132,6 +132,7 @@ object NoorSolatWidgetRenderer {
         val tomorrowFajrMs: Long,
         val nowTime12h: String,
         val nextIndex: Int,
+        val currentIndex: Int,
         val countdownLabel: String,
         val mode: WidgetThemeMode,
         val colorPreset: String,
@@ -266,6 +267,12 @@ object NoorSolatWidgetRenderer {
             targetMs = if (tomorrowFajrMs > nowMs) tomorrowFajrMs else 0L
         }
 
+        // Waktu solat semasa = waktu fardhu terakhir yang sudah masuk (selepas Isyak / sebelum Subuh => Isyak)
+        var currentIdx = 4
+        for (i in fivePrayers.indices.reversed()) {
+            if (prayerMs[i] in 1..nowMs) { currentIdx = i; break }
+        }
+
         val countdownLabel = if (targetMs > nowMs) {
             formatCountdownPill(targetMs - nowMs)
         } else {
@@ -290,6 +297,7 @@ object NoorSolatWidgetRenderer {
             tomorrowFajrMs = tomorrowFajrMs,
             nowTime12h = formatMalaysiaClock12h(nowMs),
             nextIndex = nextIdx,
+            currentIndex = currentIdx,
             countdownLabel = countdownLabel,
             mode = mode,
             colorPreset = colorPreset,
@@ -1388,7 +1396,7 @@ object NoorSolatWidgetRenderer {
             val cy = (oneMinusT * oneMinusT * baseY) + (2f * oneMinusT * t * ctrlY) + (t * t * baseY)
 
             val node = fivePrayers[i]
-            val isActive = i == data.nextIndex
+            val isActive = i == data.currentIndex
             val r = if (isActive) orbRadius * 1.08f else orbRadius
 
             // Reticle bercahaya di sekeliling waktu solat semasa/seterusnya
