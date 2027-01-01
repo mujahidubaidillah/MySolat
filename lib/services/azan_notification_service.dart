@@ -330,7 +330,11 @@ class AzanNotificationService {
     }
     if (!_initialized) return 0;
 
-    await _plugin.cancelAll();
+    try {
+      await _plugin.cancelAll();
+    } catch (e) {
+      debugPrint('Amaran cancelAll notifikasi: $e');
+    }
 
     final nowMyt = MalaysiaTime.now();
     int scheduledCount = 0;

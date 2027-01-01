@@ -441,20 +441,25 @@ class AppStateProvider extends ChangeNotifier {
   }
 
   Future<void> _rescheduleNotifications() async {
-    final todayIso = MalaysiaTime.formatIsoDate(MalaysiaTime.now());
-    final upcoming = await _cacheDb.getUpcomingPrayerTimes(
-      activeZone.code,
-      todayIso,
-      limit: 8,
-    );
-    if (upcoming.isEmpty) return;
+    try {
+      final todayIso = MalaysiaTime.formatIsoDate(MalaysiaTime.now());
+      final upcoming = await _cacheDb.getUpcomingPrayerTimes(
+        activeZone.code,
+        todayIso,
+        limit: 8,
+      );
+      if (upcoming.isEmpty) return;
 
-    scheduledNotificationsCount = await _notificationService.rescheduleUpcoming(
-      upcomingDays: upcoming,
-      settings: notificationSettings,
-      zoneDisplayLabel: activeZoneDisplayLabel,
-    );
-    notifyListeners();
+      scheduledNotificationsCount =
+          await _notificationService.rescheduleUpcoming(
+        upcomingDays: upcoming,
+        settings: notificationSettings,
+        zoneDisplayLabel: activeZoneDisplayLabel,
+      );
+      notifyListeners();
+    } catch (e) {
+      debugPrint('Amaran penjadualan notifikasi: $e');
+    }
   }
 
   Future<void> updateAlertMode(AlertSlot slot, AlertSoundMode mode) async {
