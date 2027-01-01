@@ -44,3 +44,8 @@ Untuk membina APK Android:
 ```bash
 flutter build apk --release
 ```
+
+---
+
+**Copyright © 2027 by `@mujahidubaidillah`** — Hak Cipta Terpelihara.
+

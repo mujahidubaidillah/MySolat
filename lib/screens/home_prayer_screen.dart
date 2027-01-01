@@ -1093,6 +1093,23 @@ class _SyncVerificationFooter extends StatelessWidget {
               height: 1.45,
             ),
           ),
+          const Divider(height: 18, color: Color(0xFFE3ECE8)),
+          const Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Flexible(
+                child: Text(
+                  'MySolat Malaysia • Copyright © 2027 by @mujahidubaidillah',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: AppTheme.emeraldDeep,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ],
       ),
     );

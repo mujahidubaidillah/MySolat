@@ -881,6 +881,69 @@ class _AzanSettingsScreenState extends State<AzanSettingsScreen> {
               ),
             ),
           ),
+          const SizedBox(height: 18),
+
+          // Kad Tentang Aplikasi & Hak Cipta Pembangun
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(14),
+                    child: Image.asset(
+                      'assets/images/mysolat_logo.png',
+                      width: 52,
+                      height: 52,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => Container(
+                        width: 52,
+                        height: 52,
+                        color: AppTheme.emeraldSoft,
+                        child: const Icon(
+                          Icons.mosque_rounded,
+                          color: AppTheme.emeraldDeep,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  const Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'MySolat Malaysia (v1.0.3)',
+                          style: TextStyle(
+                            fontSize: 14.5,
+                            fontWeight: FontWeight.w800,
+                            color: AppTheme.textPrimary,
+                          ),
+                        ),
+                        SizedBox(height: 3),
+                        Text(
+                          'Copyright © 2027 by @mujahidubaidillah',
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w700,
+                            color: AppTheme.emeraldPrimary,
+                          ),
+                        ),
+                        SizedBox(height: 2),
+                        Text(
+                          'Dibangunkan oleh @mujahidubaidillah • Hak Cipta Terpelihara',
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: AppTheme.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ],
       ),
     );
