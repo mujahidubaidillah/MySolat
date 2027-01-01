@@ -77,7 +77,7 @@ jobs:
       - name: Verify iOS WidgetKit SwiftUI code
         run: |
           SDK_PATH=$(xcrun --sdk iphoneos --show-sdk-path)
-          xcrun --sdk iphoneos swiftc -typecheck -sdk "$SDK_PATH" -target arm64-apple-ios15.0 ios/MySolatWidget/MySolatWidget.swift
+          xcrun --sdk iphoneos swiftc -typecheck -parse-as-library -sdk "$SDK_PATH" -target arm64-apple-ios15.0 ios/MySolatWidget/MySolatWidget.swift
 
       - name: Build unsigned iOS app & package IPA
         run: |
