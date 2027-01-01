@@ -704,9 +704,9 @@ class _AzanSettingsScreenState extends State<AzanSettingsScreen> {
           ),
           const SizedBox(height: 18),
 
-          // Widget Skrin Utama (Pelbagai Saiz & Ikut Warna UI Telefon)
+          // Widget Skrin Utama (5 Saiz, 5 Mod termasuk Tembus Pandang & 8 Pilihan Warna)
           const Text(
-            'Widget Skrin Utama (Ikut Warna Telefon)',
+            'Widget Skrin Utama (Pelbagai Saiz, Mod & Warna)',
             style: TextStyle(
               fontSize: 15.5,
               fontWeight: FontWeight.w800,
@@ -730,7 +730,7 @@ class _AzanSettingsScreenState extends State<AzanSettingsScreen> {
                       SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          'Material You & Mod Gelap/Cerah Automatik',
+                          'Lengkungan Langit Waktu Solat + Corak Islamik Melayu',
                           style: TextStyle(
                             fontWeight: FontWeight.w800,
                             fontSize: 13.5,
@@ -741,11 +741,159 @@ class _AzanSettingsScreenState extends State<AzanSettingsScreen> {
                   ),
                   const SizedBox(height: 4),
                   const Text(
-                    'Semua saiz widget memaparkan kesemua 8 waktu JAKIM (termasuk Imsak & Dhuha), menyorot waktu solat semasa secara automatik, dan menyesuaikan warna mengikut tema telefon anda.',
+                    'Memaparkan kesemua 8 waktu JAKIM termasuk Imsak & Dhuha dengan sorotan cahaya waktu semasa, mod Tembus Pandang (Invisible), AMOLED, Gelap, Cerah, atau ikut tema telefon.',
                     style: TextStyle(
                       fontSize: 12,
                       color: AppTheme.textSecondary,
                       height: 1.45,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+
+                  // 1. Pilih Mod Paparan Widget (5 Mod termasuk Invisible)
+                  const Text(
+                    'Mod Paparan Widget:',
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                      color: AppTheme.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
+                    children: HomeWidgetMode.values.map((mode) {
+                      final selected = state.widgetMode == mode;
+                      return ChoiceChip(
+                        label: Text(mode.label),
+                        selected: selected,
+                        selectedColor: AppTheme.emeraldDeep,
+                        labelStyle: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: selected ? Colors.white : AppTheme.textPrimary,
+                        ),
+                        showCheckmark: false,
+                        onSelected: (_) => state.updateWidgetMode(mode),
+                      );
+                    }).toList(),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    state.widgetMode.description,
+                    style: const TextStyle(
+                      fontSize: 11.5,
+                      color: AppTheme.textSecondary,
+                    ),
+                  ),
+
+                  const Divider(height: 22),
+
+                  // 2. Pilih Tema Warna Widget (8 Warna Menarik)
+                  const Text(
+                    'Pilihan Warna Aksen & Cahaya Widget:',
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                      color: AppTheme.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 10,
+                    runSpacing: 10,
+                    children: HomeWidgetColorPreset.values.map((preset) {
+                      final selected = state.widgetColorPreset == preset;
+                      return InkWell(
+                        borderRadius: BorderRadius.circular(14),
+                        onTap: () => state.updateWidgetColorPreset(preset),
+                        child: Container(
+                          width: 76,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 8,
+                          ),
+                          decoration: BoxDecoration(
+                            color: selected
+                                ? AppTheme.emeraldSoft
+                                : AppTheme.surfaceBg,
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(
+                              color: selected
+                                  ? AppTheme.emeraldPrimary
+                                  : Colors.transparent,
+                              width: 1.5,
+                            ),
+                          ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                width: 32,
+                                height: 32,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  gradient: LinearGradient(
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
+                                    colors: [
+                                      Color(preset.primaryColorHex),
+                                      Color(preset.secondaryColorHex),
+                                    ],
+                                  ),
+                                  border: Border.all(
+                                    color: Colors.white,
+                                    width: 2,
+                                  ),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Color(preset.primaryColorHex)
+                                          .withValues(alpha: 0.35),
+                                      blurRadius: 6,
+                                    ),
+                                  ],
+                                ),
+                                child: selected
+                                    ? const Icon(
+                                        Icons.check_rounded,
+                                        color: Colors.white,
+                                        size: 18,
+                                      )
+                                    : null,
+                              ),
+                              const SizedBox(height: 5),
+                              Text(
+                                preset.label,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: 10.5,
+                                  fontWeight: selected
+                                      ? FontWeight.w800
+                                      : FontWeight.w600,
+                                  color: selected
+                                      ? AppTheme.emeraldDeep
+                                      : AppTheme.textPrimary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    }).toList(),
+                  ),
+
+                  const Divider(height: 22),
+
+                  // 3. Pilih Saiz Widget (5 Saiz: 4x1, 2x2, 4x2, 4x3, 4x4)
+                  const Text(
+                    'Tambah Widget ke Skrin Utama (5 Pilihan Saiz):',
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                      color: AppTheme.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -794,6 +942,10 @@ class _AzanSettingsScreenState extends State<AzanSettingsScreen> {
                                     zoneDisplayLabel: state.activeZoneDisplayLabel,
                                     nowMyt: state.currentMyt,
                                     fasting: state.fastingInfo,
+                                    qiblaBearingDegrees:
+                                        state.qiblaBearingDegrees,
+                                    mode: state.widgetMode,
+                                    colorPreset: state.widgetColorPreset,
                                   );
                                 }
                                 final pinned =
@@ -805,7 +957,7 @@ class _AzanSettingsScreenState extends State<AzanSettingsScreen> {
                                     SnackBar(
                                       content: Text(
                                         pinned
-                                            ? 'Permintaan semat widget ${size.title} dihantar ke skrin utama.'
+                                            ? 'Permintaan semat widget ${size.title} (${state.widgetMode.label}) dihantar.'
                                             : 'Tekan lama skrin utama telefon > Widgets > MySolat untuk tambah ${size.title}.',
                                       ),
                                       behavior: SnackBarBehavior.floating,
@@ -913,7 +1065,7 @@ class _AzanSettingsScreenState extends State<AzanSettingsScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'MySolat Malaysia (v1.0.4)',
+                          'MySolat Malaysia (v1.0.5)',
                           style: TextStyle(
                             fontSize: 14.5,
                             fontWeight: FontWeight.w800,

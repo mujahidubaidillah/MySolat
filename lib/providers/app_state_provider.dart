@@ -35,6 +35,8 @@ class AppStateProvider extends ChangeNotifier {
   static const String _prefNotifVolume = 'notification_volume';
   static const String _prefPreReminder = 'pre_reminder_minutes';
   static const String _prefCompactText = 'compact_notification_text';
+  static const String _prefWidgetMode = 'widget_theme_mode';
+  static const String _prefWidgetColor = 'widget_color_preset';
   static const String _prefFavoriteDuas = 'favorite_doa_ids';
   static const String _prefArabicFontSize = 'arabic_font_size';
 
@@ -74,6 +76,8 @@ class AppStateProvider extends ChangeNotifier {
 
   NotificationSettings notificationSettings = NotificationSettings.defaults();
   DeviceAudioState deviceAudioState = DeviceAudioState.fallback;
+  HomeWidgetMode widgetMode = HomeWidgetMode.auto;
+  HomeWidgetColorPreset widgetColorPreset = HomeWidgetColorPreset.auto;
   Set<String> favoriteDoaIds = {};
   double arabicFontSize = 24.0;
 
@@ -213,6 +217,17 @@ class AppStateProvider extends ChangeNotifier {
     );
 
     deviceAudioState = await AudioControlService.getAudioState();
+
+    final savedWidgetMode = prefs.getString(_prefWidgetMode);
+    widgetMode = HomeWidgetMode.values.firstWhere(
+      (m) => m.key == savedWidgetMode,
+      orElse: () => HomeWidgetMode.auto,
+    );
+    final savedWidgetColor = prefs.getString(_prefWidgetColor);
+    widgetColorPreset = HomeWidgetColorPreset.values.firstWhere(
+      (c) => c.key == savedWidgetColor,
+      orElse: () => HomeWidgetColorPreset.auto,
+    );
 
     favoriteDoaIds = (prefs.getStringList(_prefFavoriteDuas) ?? []).toSet();
     arabicFontSize = prefs.getDouble(_prefArabicFontSize) ?? 24.0;
@@ -450,6 +465,9 @@ class AppStateProvider extends ChangeNotifier {
           zoneDisplayLabel: activeZoneDisplayLabel,
           nowMyt: nowMyt,
           fasting: fastingInfo,
+          qiblaBearingDegrees: qiblaBearingDegrees,
+          mode: widgetMode,
+          colorPreset: widgetColorPreset,
         ),
       );
     }
@@ -598,6 +616,56 @@ class AppStateProvider extends ChangeNotifier {
     );
     await refreshDeviceAudioState();
     return mode;
+  }
+
+  Future<void> updateWidgetMode(HomeWidgetMode mode) async {
+    widgetMode = mode;
+    notifyListeners();
+
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_prefWidgetMode, mode.key);
+    await HomeWidgetService.setWidgetStyle(
+      mode: widgetMode,
+      colorPreset: widgetColorPreset,
+    );
+    if (todayPrayer != null) {
+      unawaited(
+        HomeWidgetService.syncHomeWidgets(
+          today: todayPrayer!,
+          zoneDisplayLabel: activeZoneDisplayLabel,
+          nowMyt: MalaysiaTime.now(),
+          fasting: fastingInfo,
+          qiblaBearingDegrees: qiblaBearingDegrees,
+          mode: widgetMode,
+          colorPreset: widgetColorPreset,
+        ),
+      );
+    }
+  }
+
+  Future<void> updateWidgetColorPreset(HomeWidgetColorPreset preset) async {
+    widgetColorPreset = preset;
+    notifyListeners();
+
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_prefWidgetColor, preset.key);
+    await HomeWidgetService.setWidgetStyle(
+      mode: widgetMode,
+      colorPreset: widgetColorPreset,
+    );
+    if (todayPrayer != null) {
+      unawaited(
+        HomeWidgetService.syncHomeWidgets(
+          today: todayPrayer!,
+          zoneDisplayLabel: activeZoneDisplayLabel,
+          nowMyt: MalaysiaTime.now(),
+          fasting: fastingInfo,
+          qiblaBearingDegrees: qiblaBearingDegrees,
+          mode: widgetMode,
+          colorPreset: widgetColorPreset,
+        ),
+      );
+    }
   }
 
   Future<void> toggleFavoriteDoa(String doaId) async {

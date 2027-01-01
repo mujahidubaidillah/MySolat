@@ -463,10 +463,16 @@ void main() {
         today: today,
         zoneDisplayLabel: 'WLY01 • Kuala Lumpur',
         nowMyt: DateTime(2027, 1, 1, 8, 15),
+        qiblaBearingDegrees: 292.5,
+        mode: HomeWidgetMode.invisible,
+        colorPreset: HomeWidgetColorPreset.cyanGold,
       );
 
       // Semasa 8:15 AM -> waktu Dhuha mesti disorot!
       expect(payload['current_key'], 'dhuha');
+      expect(payload['widget_theme_mode'], 'invisible');
+      expect(payload['widget_color_preset'], 'cyan_gold');
+      expect(payload['qibla_label'], '293° BL');
       expect(payload['time_imsak'], '5:54 AM');
       expect(payload['time_dhuha'], '7:42 AM');
       expect(payload['time_fajr'], '6:04 AM');

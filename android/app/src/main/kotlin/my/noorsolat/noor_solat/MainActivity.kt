@@ -39,6 +39,13 @@ class MainActivity : FlutterActivity() {
                     }
                 }
 
+                "setWidgetStyle" -> {
+                    val mode = call.argument<String>("mode") ?: "auto"
+                    val colorPreset = call.argument<String>("colorPreset") ?: "auto"
+                    NoorSolatWidgetRenderer.setWidgetStyle(applicationContext, mode, colorPreset)
+                    result.success(true)
+                }
+
                 "isPinWidgetSupported" -> {
                     val supported = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                         AppWidgetManager.getInstance(applicationContext).isRequestPinAppWidgetSupported
@@ -49,11 +56,13 @@ class MainActivity : FlutterActivity() {
                 }
 
                 "requestPinWidget" -> {
-                    val size = call.argument<String>("size") ?: "medium"
+                    val size = call.argument<String>("size") ?: "compact"
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                         val manager = AppWidgetManager.getInstance(applicationContext)
                         if (manager.isRequestPinAppWidgetSupported) {
                             val providerClass = when (size) {
+                                "strip" -> NoorSolatStripWidgetProvider::class.java
+                                "mini" -> NoorSolatMiniWidgetProvider::class.java
                                 "compact" -> NoorSolatCompactWidgetProvider::class.java
                                 "large" -> NoorSolatLargeWidgetProvider::class.java
                                 else -> NoorSolatMediumWidgetProvider::class.java

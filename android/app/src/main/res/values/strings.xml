@@ -1,11 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="widget_compact_label">MySolat Kompak (Semua Waktu + Imsak &amp; Dhuha)</string>
-    <string name="widget_compact_desc">Paparan padat 4x2 dengan semua 8 waktu solat JAKIM (termasuk Imsak &amp; Dhuha), sorotan waktu semasa &amp; warna ikut tema telefon.</string>
+    <string name="widget_strip_label">MySolat Bar Nipis (4x1)</string>
+    <string name="widget_strip_desc">Bar kapsul langsing dengan sorotan waktu semasa, baki masa, Imsak, Dhuha &amp; mod Tembus Pandang / Gelap / Cerah / AMOLED.</string>
 
-    <string name="widget_medium_label">MySolat Sederhana (Jadual 8 Waktu JAKIM)</string>
-    <string name="widget_medium_desc">Paparan 4x3 lengkap dengan zon JAKIM, tarikh Hijri, waktu semasa &amp; seterusnya serta semua waktu termasuk Imsak &amp; Dhuha.</string>
+    <string name="widget_mini_label">MySolat Mini (2x2)</string>
+    <string name="widget_mini_desc">Widget segi empat lengkungan langit dengan sorotan waktu semasa, Imsak, Dhuha &amp; arah Kiblat.</string>
 
-    <string name="widget_large_label">MySolat Penuh + Puasa (Jadual Lengkap)</string>
-    <string name="widget_large_desc">Paparan 4x4 penuh dengan jalur waktu berpuasa (Imsak, Subuh, Berbuka) &amp; senarai lengkap 8 waktu solat JAKIM.</string>
+    <string name="widget_compact_label">MySolat Kompak (4x2 • 8 Waktu)</string>
+    <string name="widget_compact_desc">Lengkungan langit kesemua 8 waktu JAKIM termasuk Imsak &amp; Dhuha dengan sorotan waktu semasa bercahaya.</string>
+
+    <string name="widget_medium_label">MySolat Sederhana (4x3 • 8 Waktu + Puasa)</string>
+    <string name="widget_medium_desc">Lengkungan 8 waktu JAKIM + jalur waktu berpuasa (Imsak &amp; Berbuka) dengan pilihan 5 mod warna.</string>
+
+    <string name="widget_large_label">MySolat Penuh + Puasa (4x4)</string>
+    <string name="widget_large_desc">Paparan penuh dengan lengkungan 8 waktu JAKIM, jalur puasa, Kiblat, tarikh Hijri &amp; mod AMOLED/Tembus Pandang.</string>
 </resources>
