@@ -7,13 +7,14 @@ import '../core/utils/malaysia_time.dart';
 import '../models/daily_prayer_time.dart';
 import '../models/fasting_info.dart';
 import '../models/jakim_zone.dart';
+import '../services/audio_control_service.dart';
 import '../services/azan_notification_service.dart';
 import '../services/home_widget_service.dart';
 import '../services/jakim_api_service.dart';
 import '../services/location_zone_service.dart';
 import '../services/prayer_cache_db.dart';
 
-/// Pengurus keadaan utama NoorSolat:
+/// Pengurus keadaan utama MySolat:
 /// - Auto-GPS -> Zon Rasmi JAKIM
 /// - Sync harian automatik daripada JAKIM e-Solat + cache SQLite offline
 /// - Penjadualan semula notifikasi Azan & Puasa automatik apabila zon/hari berubah
@@ -28,6 +29,12 @@ class AppStateProvider extends ChangeNotifier {
   static const String _prefSahurLead = 'sahur_lead_minutes';
   static const String _prefAzanVoice = 'selected_azan_voice';
   static const String _prefDedicatedSubuh = 'use_dedicated_subuh_azan';
+  static const String _prefRespectSilent = 'respect_phone_silent_mode';
+  static const String _prefEnableVibration = 'enable_vibration';
+  static const String _prefAzanVolume = 'azan_volume';
+  static const String _prefNotifVolume = 'notification_volume';
+  static const String _prefPreReminder = 'pre_reminder_minutes';
+  static const String _prefCompactText = 'compact_notification_text';
   static const String _prefFavoriteDuas = 'favorite_doa_ids';
   static const String _prefArabicFontSize = 'arabic_font_size';
 
@@ -66,6 +73,7 @@ class AppStateProvider extends ChangeNotifier {
   int scheduledNotificationsCount = 0;
 
   NotificationSettings notificationSettings = NotificationSettings.defaults();
+  DeviceAudioState deviceAudioState = DeviceAudioState.fallback;
   Set<String> favoriteDoaIds = {};
   double arabicFontSize = 24.0;
 
@@ -195,7 +203,16 @@ class AppStateProvider extends ChangeNotifier {
       sahurLeadMinutes: prefs.getInt(_prefSahurLead) ?? 30,
       selectedAzanVoice: selectedVoice,
       useDedicatedSubuhAzan: prefs.getBool(_prefDedicatedSubuh) ?? true,
+      respectPhoneSilentMode: prefs.getBool(_prefRespectSilent) ?? true,
+      enableVibration: prefs.getBool(_prefEnableVibration) ?? true,
+      azanVolume: (prefs.getDouble(_prefAzanVolume) ?? 0.85).clamp(0.0, 1.0),
+      notificationVolume:
+          (prefs.getDouble(_prefNotifVolume) ?? 0.75).clamp(0.0, 1.0),
+      preReminderMinutes: prefs.getInt(_prefPreReminder) ?? 0,
+      compactNotificationText: prefs.getBool(_prefCompactText) ?? false,
     );
+
+    deviceAudioState = await AudioControlService.getAudioState();
 
     favoriteDoaIds = (prefs.getStringList(_prefFavoriteDuas) ?? []).toSet();
     arabicFontSize = prefs.getDouble(_prefArabicFontSize) ?? 24.0;
@@ -505,11 +522,82 @@ class AppStateProvider extends ChangeNotifier {
     await _rescheduleNotifications();
   }
 
-  Future<void> sendTestNotification() async {
-    await _notificationService.sendTestNotification(
+  Future<void> refreshDeviceAudioState() async {
+    deviceAudioState = await AudioControlService.getAudioState();
+    notifyListeners();
+  }
+
+  Future<void> updateRespectPhoneSilentMode(bool enabled) async {
+    notificationSettings =
+        notificationSettings.copyWith(respectPhoneSilentMode: enabled);
+    notifyListeners();
+
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_prefRespectSilent, enabled);
+    await _rescheduleNotifications();
+  }
+
+  Future<void> updateEnableVibration(bool enabled) async {
+    notificationSettings =
+        notificationSettings.copyWith(enableVibration: enabled);
+    notifyListeners();
+
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_prefEnableVibration, enabled);
+    await _rescheduleNotifications();
+  }
+
+  Future<void> updateAzanVolume(double volume) async {
+    final clamped = volume.clamp(0.0, 1.0);
+    notificationSettings = notificationSettings.copyWith(azanVolume: clamped);
+    notifyListeners();
+
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setDouble(_prefAzanVolume, clamped);
+    await AudioControlService.setAzanVolume(
+      clamped,
+      respectSilentMode: notificationSettings.respectPhoneSilentMode,
+    );
+  }
+
+  Future<void> updateNotificationVolume(double volume) async {
+    final clamped = volume.clamp(0.0, 1.0);
+    notificationSettings =
+        notificationSettings.copyWith(notificationVolume: clamped);
+    notifyListeners();
+
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setDouble(_prefNotifVolume, clamped);
+    await AudioControlService.setNotificationVolume(clamped);
+  }
+
+  Future<void> updatePreReminderMinutes(int minutes) async {
+    notificationSettings =
+        notificationSettings.copyWith(preReminderMinutes: minutes);
+    notifyListeners();
+
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_prefPreReminder, minutes);
+    await _rescheduleNotifications();
+  }
+
+  Future<void> updateCompactNotificationText(bool compact) async {
+    notificationSettings =
+        notificationSettings.copyWith(compactNotificationText: compact);
+    notifyListeners();
+
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_prefCompactText, compact);
+    await _rescheduleNotifications();
+  }
+
+  Future<PhoneRingerMode> sendTestNotification() async {
+    final mode = await _notificationService.sendTestNotification(
       zoneLabel: activeZoneDisplayLabel,
       settings: notificationSettings,
     );
+    await refreshDeviceAudioState();
+    return mode;
   }
 
   Future<void> toggleFavoriteDoa(String doaId) async {

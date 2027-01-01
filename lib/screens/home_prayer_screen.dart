@@ -195,7 +195,8 @@ class HomePrayerScreen extends StatelessWidget {
                           : () {
                               final nextMode = switch (alertMode!) {
                                 AlertSoundMode.azan => AlertSoundMode.ringkas,
-                                AlertSoundMode.ringkas => AlertSoundMode.senyap,
+                                AlertSoundMode.ringkas => AlertSoundMode.getar,
+                                AlertSoundMode.getar => AlertSoundMode.senyap,
                                 AlertSoundMode.senyap => AlertSoundMode.azan,
                               };
                               state.updateAlertMode(slot, nextMode);
@@ -276,9 +277,29 @@ class _HeroHeader extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Baris Atas: Lokasi Zon JAKIM + Auto-GPS
+              // Baris Atas: Logo MySolat + Lokasi Zon JAKIM + Auto-GPS
               Row(
                 children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(11),
+                    child: Image.asset(
+                      'assets/images/mysolat_logo.png',
+                      width: 42,
+                      height: 42,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => Container(
+                        width: 42,
+                        height: 42,
+                        color: Colors.white24,
+                        child: const Icon(
+                          Icons.mosque_rounded,
+                          color: Color(0xFFFDE68A),
+                          size: 22,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
                   Expanded(
                     child: InkWell(
                       onTap: () => ZonePickerSheet.show(context),
@@ -865,6 +886,9 @@ class _PrayerTimeRowCard extends StatelessWidget {
     } else if (alertMode == AlertSoundMode.ringkas) {
       bellIcon = Icons.notifications_active_outlined;
       bellColor = isNext ? const Color(0xFFA7F3D0) : AppTheme.goldWarm;
+    } else if (alertMode == AlertSoundMode.getar) {
+      bellIcon = Icons.vibration_rounded;
+      bellColor = isNext ? const Color(0xFFA7F3D0) : AppTheme.emeraldPrimary;
     }
 
     return Container(

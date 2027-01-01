@@ -68,7 +68,9 @@ class _MainShellScreenState extends State<MainShellScreen>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed && mounted) {
-      context.read<AppStateProvider>().syncJakimDailyIfNeeded(force: false);
+      final appState = context.read<AppStateProvider>();
+      appState.syncJakimDailyIfNeeded(force: false);
+      appState.refreshDeviceAudioState();
     }
   }
 

@@ -410,6 +410,30 @@ void main() {
       );
       expect(imsakDetails.android?.sound?.sound, 'azan_ringkas');
       expect(imsakDetails.iOS?.sound, 'azan_ringkas.caf');
+
+      // Lalai: respectPhoneSilentMode == true -> guna saluran notification (patuh Silent/Vibrate telefon)
+      expect(
+        zohorDetails.android?.channelId,
+        contains('_notif_'),
+      );
+      // Jika pengguna pilih pintas mod senyap -> guna saluran alarm
+      final alarmSettings = makkahSettings.copyWith(respectPhoneSilentMode: false);
+      final alarmDetails = AzanNotificationService.buildNotificationDetails(
+        slot: AlertSlot.dhuhr,
+        mode: AlertSoundMode.azan,
+        settings: alarmSettings,
+      );
+      expect(alarmDetails.android?.channelId, contains('_alarm_'));
+
+      // Mod Getar Sahaja -> playSound mesti false & enableVibration true
+      final vibrateDetails = AzanNotificationService.buildNotificationDetails(
+        slot: AlertSlot.asr,
+        mode: AlertSoundMode.getar,
+        settings: makkahSettings,
+      );
+      expect(vibrateDetails.android?.playSound, isFalse);
+      expect(vibrateDetails.android?.enableVibration, isTrue);
+      expect(vibrateDetails.iOS?.presentSound, isFalse);
     });
 
     test('builds complete home widget payload with all 8 prayers (including Imsak & Dhuha)', () {

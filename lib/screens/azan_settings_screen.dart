@@ -5,12 +5,14 @@ import 'package:provider/provider.dart';
 import '../core/theme/app_theme.dart';
 import '../core/utils/malaysia_time.dart';
 import '../providers/app_state_provider.dart';
+import '../services/audio_control_service.dart';
 import '../services/azan_notification_service.dart';
 import '../services/home_widget_service.dart';
 import '../widgets/zone_picker_sheet.dart';
 
 /// Skrin Tetapan Notifikasi Azan Tersuai (Makkah, Madinah, Subuh & Ringkas),
-/// Peringatan Puasa (Sahur, Imsak, Berbuka), dan kawalan penyegerakan JAKIM.
+/// Kawalan Volume Azan & Notifikasi, Pematuhan Mod Silent/Vibrate Telefon,
+/// Ubahsuai Notifikasi, dan Widget Skrin Utama Material You.
 class AzanSettingsScreen extends StatefulWidget {
   const AzanSettingsScreen({super.key});
 
@@ -22,18 +24,51 @@ class _AzanSettingsScreenState extends State<AzanSettingsScreen> {
   AudioPlayer? _previewPlayer;
   String? _playingAsset;
 
-  Future<void> _togglePreview(String assetPath) async {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        context.read<AppStateProvider>().refreshDeviceAudioState();
+      }
+    });
+  }
+
+  Future<void> _togglePreview(String assetPath, AppStateProvider state) async {
+    final settings = state.notificationSettings;
     try {
       if (_playingAsset == assetPath) {
         await _previewPlayer?.stop();
         if (mounted) setState(() => _playingAsset = null);
         return;
       }
+
+      // Semak mod telefon sebenar: jika Silent/Vibrate & Ikut Mod Telefon aktif -> hanya getar!
+      await state.refreshDeviceAudioState();
+      if (settings.respectPhoneSilentMode &&
+          state.deviceAudioState.ringerMode.isSilentOrVibrate) {
+        if (settings.enableVibration) {
+          await AudioControlService.vibrateOnce();
+        }
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(
+                'Telefon dalam mod Senyap/Getar — mematuhi tetapan telefon (getar sahaja tanpa bunyi).',
+              ),
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+        }
+        return;
+      }
+
       _previewPlayer ??= AudioPlayer();
       _previewPlayer!.onPlayerComplete.listen((_) {
         if (mounted) setState(() => _playingAsset = null);
       });
       await _previewPlayer!.stop();
+      await _previewPlayer!.setVolume(settings.azanVolume);
       setState(() => _playingAsset = assetPath);
       await _previewPlayer!.play(AssetSource(assetPath));
     } catch (e) {
@@ -59,6 +94,7 @@ class _AzanSettingsScreenState extends State<AzanSettingsScreen> {
   Widget build(BuildContext context) {
     final state = context.watch<AppStateProvider>();
     final settings = state.notificationSettings;
+    final ringerMode = state.deviceAudioState.ringerMode;
 
     return Scaffold(
       appBar: AppBar(
@@ -67,7 +103,7 @@ class _AzanSettingsScreenState extends State<AzanSettingsScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 32),
         children: [
-          // Kad Status Zon & Sync JAKIM
+          // Kad Status Zon & Uji Azan
           Card(
             child: Padding(
               padding: const EdgeInsets.all(16),
@@ -103,7 +139,7 @@ class _AzanSettingsScreenState extends State<AzanSettingsScreen> {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              '${state.scheduledNotificationsCount} notifikasi tepat dijadualkan (7 hari akan datang)',
+                              '${state.scheduledNotificationsCount} notifikasi tepat dijadualkan',
                               style: const TextStyle(
                                 fontSize: 12,
                                 color: AppTheme.textSecondary,
@@ -128,12 +164,17 @@ class _AzanSettingsScreenState extends State<AzanSettingsScreen> {
                       Expanded(
                         child: FilledButton.icon(
                           onPressed: () async {
-                            await state.sendTestNotification();
+                            final mode = await state.sendTestNotification();
                             if (context.mounted) {
+                              final silentTriggered =
+                                  settings.respectPhoneSilentMode &&
+                                      mode.isSilentOrVibrate;
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
                                   content: Text(
-                                    'Notifikasi ujian ${settings.selectedAzanVoice.title} telah dihantar.',
+                                    silentTriggered
+                                        ? 'Telefon dalam mod Senyap/Getar — notifikasi ujian dihantar secara getar sahaja.'
+                                        : 'Notifikasi ujian ${settings.selectedAzanVoice.title} telah dihantar.',
                                   ),
                                   behavior: SnackBarBehavior.floating,
                                 ),
@@ -148,6 +189,197 @@ class _AzanSettingsScreenState extends State<AzanSettingsScreen> {
                         ),
                       ),
                     ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 18),
+
+          // Kawalan Volume Azan, Volume Notifikasi & Mod Telefon (Silent/Vibrate)
+          const Text(
+            'Volume Azan, Notifikasi & Mod Telefon',
+            style: TextStyle(
+              fontSize: 15.5,
+              fontWeight: FontWeight.w800,
+              color: AppTheme.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Status Mod Dering Telefon Semasa
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      color: ringerMode.isSilentOrVibrate
+                          ? AppTheme.goldSoft
+                          : AppTheme.emeraldSoft,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          ringerMode.isSilentOrVibrate
+                              ? Icons.vibration_rounded
+                              : Icons.volume_up_rounded,
+                          size: 18,
+                          color: ringerMode.isSilentOrVibrate
+                              ? const Color(0xFF9A6700)
+                              : AppTheme.emeraldDeep,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'Status Telefon: ${ringerMode.malayLabel}',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: ringerMode.isSilentOrVibrate
+                                  ? const Color(0xFF9A6700)
+                                  : AppTheme.emeraldDeep,
+                            ),
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: 'Semak semula mod telefon',
+                          visualDensity: VisualDensity.compact,
+                          onPressed: () => state.refreshDeviceAudioState(),
+                          icon: const Icon(Icons.refresh_rounded, size: 18),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  // Suis Ikut Mod Telefon (Silent/Vibrate -> Getar Sahaja)
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text(
+                      'Ikut Mod Telefon (Silent → Getar Sahaja)',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 13.5,
+                      ),
+                    ),
+                    subtitle: const Text(
+                      'Jika telefon dalam keadaan Silent/Vibrate, Azan tidak berbunyi dan hanya bergetar mengikut tetapan telefon.',
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        color: AppTheme.textSecondary,
+                      ),
+                    ),
+                    value: settings.respectPhoneSilentMode,
+                    activeThumbColor: AppTheme.emeraldPrimary,
+                    onChanged: (v) => state.updateRespectPhoneSilentMode(v),
+                  ),
+                  const Divider(height: 12),
+                  // Suis Getaran
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text(
+                      'Getaran (Vibrate) Notifikasi',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 13.5,
+                      ),
+                    ),
+                    subtitle: const Text(
+                      'Aktifkan getaran apabila masuk waktu solat atau mod senyap.',
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        color: AppTheme.textSecondary,
+                      ),
+                    ),
+                    value: settings.enableVibration,
+                    activeThumbColor: AppTheme.emeraldPrimary,
+                    onChanged: (v) => state.updateEnableVibration(v),
+                  ),
+                  const Divider(height: 14),
+                  // Slider Volume Azan
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Row(
+                        children: [
+                          Icon(
+                            Icons.mosque_rounded,
+                            size: 18,
+                            color: AppTheme.emeraldPrimary,
+                          ),
+                          SizedBox(width: 6),
+                          Text(
+                            'Volume Azan',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 13.5,
+                            ),
+                          ),
+                        ],
+                      ),
+                      Text(
+                        '${(settings.azanVolume * 100).round()}%',
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w800,
+                          color: AppTheme.emeraldDeep,
+                        ),
+                      ),
+                    ],
+                  ),
+                  Slider(
+                    value: settings.azanVolume,
+                    min: 0.0,
+                    max: 1.0,
+                    divisions: 20,
+                    activeColor: AppTheme.emeraldPrimary,
+                    onChanged: (val) {
+                      state.updateAzanVolume(val);
+                      _previewPlayer?.setVolume(val);
+                    },
+                  ),
+                  // Slider Volume Notifikasi
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Row(
+                        children: [
+                          Icon(
+                            Icons.notifications_rounded,
+                            size: 18,
+                            color: AppTheme.goldWarm,
+                          ),
+                          SizedBox(width: 6),
+                          Text(
+                            'Volume Notifikasi',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 13.5,
+                            ),
+                          ),
+                        ],
+                      ),
+                      Text(
+                        '${(settings.notificationVolume * 100).round()}%',
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w800,
+                          color: AppTheme.emeraldDeep,
+                        ),
+                      ),
+                    ],
+                  ),
+                  Slider(
+                    value: settings.notificationVolume,
+                    min: 0.0,
+                    max: 1.0,
+                    divisions: 20,
+                    activeColor: AppTheme.goldWarm,
+                    onChanged: (val) => state.updateNotificationVolume(val),
                   ),
                 ],
               ),
@@ -202,7 +434,8 @@ class _AzanSettingsScreenState extends State<AzanSettingsScreen> {
                         ),
                         trailing: IconButton(
                           tooltip: isPlaying ? 'Henti pratonton' : 'Dengar pratonton',
-                          onPressed: () => _togglePreview(voice.previewAssetPath),
+                          onPressed: () =>
+                              _togglePreview(voice.previewAssetPath, state),
                           icon: Icon(
                             isPlaying
                                 ? Icons.stop_circle_rounded
@@ -219,7 +452,6 @@ class _AzanSettingsScreenState extends State<AzanSettingsScreen> {
                     ],
                   );
                 }),
-                // Suis Azan Subuh Khas
                 ListTile(
                   contentPadding: const EdgeInsets.symmetric(
                     horizontal: 14,
@@ -232,7 +464,7 @@ class _AzanSettingsScreenState extends State<AzanSettingsScreen> {
                         ? 'Henti pratonton Azan Subuh'
                         : 'Dengar pratonton Azan Subuh',
                     onPressed: () =>
-                        _togglePreview(AzanVoice.subuh.previewAssetPath),
+                        _togglePreview(AzanVoice.subuh.previewAssetPath, state),
                     icon: Icon(
                       _playingAsset == AzanVoice.subuh.previewAssetPath
                           ? Icons.stop_circle_rounded
@@ -268,9 +500,9 @@ class _AzanSettingsScreenState extends State<AzanSettingsScreen> {
           ),
           const SizedBox(height: 18),
 
-          // Tetapan Masa Peringatan Sahur
+          // Ubahsuai Notifikasi (Peringatan Awal, Gaya Paparan & Sahur)
           const Text(
-            'Peringatan Berpuasa (Sahur)',
+            'Ubahsuai Notifikasi & Peringatan',
             style: TextStyle(
               fontSize: 15.5,
               fontWeight: FontWeight.w800,
@@ -285,15 +517,45 @@ class _AzanSettingsScreenState extends State<AzanSettingsScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    'Masa peringatan sebelum Waktu Imsak rasmi JAKIM:',
+                    'Peringatan Awal Sebelum Masuk Waktu Fardhu:',
                     style: TextStyle(
                       fontSize: 12.5,
-                      color: AppTheme.textSecondary,
+                      fontWeight: FontWeight.w700,
+                      color: AppTheme.textPrimary,
                     ),
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 8),
                   Wrap(
                     spacing: 8,
+                    runSpacing: 6,
+                    children: [0, 5, 10, 15].map((min) {
+                      final selected = settings.preReminderMinutes == min;
+                      return ChoiceChip(
+                        label: Text(min == 0 ? 'Tiada' : '$min minit awal'),
+                        selected: selected,
+                        selectedColor: AppTheme.emeraldDeep,
+                        labelStyle: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: selected ? Colors.white : AppTheme.textPrimary,
+                        ),
+                        showCheckmark: false,
+                        onSelected: (_) => state.updatePreReminderMinutes(min),
+                      );
+                    }).toList(),
+                  ),
+                  const Divider(height: 22),
+                  const Text(
+                    'Peringatan Sahur Sebelum Imsak JAKIM:',
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                      color: AppTheme.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
                     children: [15, 30, 45, 60].map((min) {
                       final selected = settings.sahurLeadMinutes == min;
                       return ChoiceChip(
@@ -309,13 +571,36 @@ class _AzanSettingsScreenState extends State<AzanSettingsScreen> {
                       );
                     }).toList(),
                   ),
+                  const Divider(height: 22),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text(
+                      'Gaya Teks Notifikasi Ringkas',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 13.5,
+                      ),
+                    ),
+                    subtitle: Text(
+                      settings.compactNotificationText
+                          ? 'Ringkas: "Zohor • WLY01 — Waktu Zohor pada 1:19 PM"'
+                          : 'Lengkap: Tajuk penuh & pesanan masuk waktu / berbuka puasa',
+                      style: const TextStyle(
+                        fontSize: 11.5,
+                        color: AppTheme.textSecondary,
+                      ),
+                    ),
+                    value: settings.compactNotificationText,
+                    activeThumbColor: AppTheme.emeraldPrimary,
+                    onChanged: (v) => state.updateCompactNotificationText(v),
+                  ),
                 ],
               ),
             ),
           ),
           const SizedBox(height: 18),
 
-          // Senarai Mod Notifikasi Setiap Waktu
+          // Senarai Mod Notifikasi Setiap Waktu (Azan / Ringkas / Getar / Mati)
           const Text(
             'Mod Azan & Peringatan Per Waktu',
             style: TextStyle(
@@ -333,63 +618,81 @@ class _AzanSettingsScreenState extends State<AzanSettingsScreen> {
                 final currentMode = settings.modeFor(slot);
                 return Column(
                   children: [
-                    ListTile(
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 4,
-                      ),
-                      title: Text(
-                        slot.label,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 14,
-                        ),
-                      ),
-                      subtitle: Text(
-                        currentMode == AlertSoundMode.azan
-                            ? settings.voiceForSlot(slot).title
-                            : currentMode.label,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: currentMode == AlertSoundMode.senyap
-                              ? AppTheme.textSecondary
-                              : AppTheme.emeraldPrimary,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      trailing: SegmentedButton<AlertSoundMode>(
-                        showSelectedIcon: false,
-                        style: const ButtonStyle(
-                          visualDensity: VisualDensity.compact,
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        ),
-                        segments: const [
-                          ButtonSegment(
-                            value: AlertSoundMode.azan,
-                            icon: Icon(Icons.volume_up_rounded, size: 16),
-                            tooltip: 'Azan Penuh',
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  slot.label,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 13.5,
+                                  ),
+                                ),
+                              ),
+                              Text(
+                                currentMode == AlertSoundMode.azan
+                                    ? settings.voiceForSlot(slot).title
+                                    : currentMode.label,
+                                style: TextStyle(
+                                  fontSize: 11.5,
+                                  color: currentMode == AlertSoundMode.senyap
+                                      ? AppTheme.textSecondary
+                                      : AppTheme.emeraldPrimary,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
                           ),
-                          ButtonSegment(
-                            value: AlertSoundMode.ringkas,
-                            icon: Icon(
-                              Icons.notifications_active_outlined,
-                              size: 16,
+                          const SizedBox(height: 8),
+                          SizedBox(
+                            width: double.infinity,
+                            child: SegmentedButton<AlertSoundMode>(
+                              showSelectedIcon: false,
+                              style: const ButtonStyle(
+                                visualDensity: VisualDensity.compact,
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              ),
+                              segments: const [
+                                ButtonSegment(
+                                  value: AlertSoundMode.azan,
+                                  icon: Icon(Icons.volume_up_rounded, size: 15),
+                                  label: Text('Azan', style: TextStyle(fontSize: 11)),
+                                ),
+                                ButtonSegment(
+                                  value: AlertSoundMode.ringkas,
+                                  icon: Icon(
+                                    Icons.notifications_active_outlined,
+                                    size: 15,
+                                  ),
+                                  label: Text('Ringkas', style: TextStyle(fontSize: 11)),
+                                ),
+                                ButtonSegment(
+                                  value: AlertSoundMode.getar,
+                                  icon: Icon(Icons.vibration_rounded, size: 15),
+                                  label: Text('Getar', style: TextStyle(fontSize: 11)),
+                                ),
+                                ButtonSegment(
+                                  value: AlertSoundMode.senyap,
+                                  icon: Icon(
+                                    Icons.notifications_off_outlined,
+                                    size: 15,
+                                  ),
+                                  label: Text('Mati', style: TextStyle(fontSize: 11)),
+                                ),
+                              ],
+                              selected: {currentMode},
+                              onSelectionChanged: (s) {
+                                state.updateAlertMode(slot, s.first);
+                              },
                             ),
-                            tooltip: 'Nada Ringkas',
-                          ),
-                          ButtonSegment(
-                            value: AlertSoundMode.senyap,
-                            icon: Icon(
-                              Icons.notifications_off_outlined,
-                              size: 16,
-                            ),
-                            tooltip: 'Senyap',
                           ),
                         ],
-                        selected: {currentMode},
-                        onSelectionChanged: (s) {
-                          state.updateAlertMode(slot, s.first);
-                        },
                       ),
                     ),
                     if (idx < AlertSlot.values.length - 1)

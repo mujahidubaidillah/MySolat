@@ -5,6 +5,7 @@ import 'package:timezone/timezone.dart' as tz;
 
 import '../core/utils/malaysia_time.dart';
 import '../models/daily_prayer_time.dart';
+import 'audio_control_service.dart';
 
 /// Pilihan audio Azan tersuai yang dibundel dalam `android/app/src/main/res/raw/`
 /// dan bundle iOS (`ios/Runner/*.caf`).
@@ -55,13 +56,17 @@ extension AzanVoiceMeta on AzanVoice {
   /// Laluan aset pratonton dalam aplikasi (`assets/audio/`).
   String get previewAssetPath => 'audio/$androidRawResource.mp3';
 
-  /// ID saluran Android unik bagi setiap bunyi (wajib pada Android 8+).
-  String get androidChannelId => 'noorsolat_${androidRawResource}_v1';
+  /// ID saluran Android unik mengikut suara dan mod aliran bunyi (Ikut Mod Telefon vs Penggera).
+  String androidChannelId({required bool respectPhoneSilentMode}) {
+    final streamTag = respectPhoneSilentMode ? 'notif' : 'alarm';
+    return 'mysolat_${androidRawResource}_${streamTag}_v2';
+  }
 }
 
 enum AlertSoundMode {
   azan,
   ringkas,
+  getar,
   senyap,
 }
 
@@ -72,8 +77,10 @@ extension AlertSoundModeMeta on AlertSoundMode {
         return 'Azan Penuh';
       case AlertSoundMode.ringkas:
         return 'Nada Ringkas';
+      case AlertSoundMode.getar:
+        return 'Getar Sahaja';
       case AlertSoundMode.senyap:
-        return 'Senyap / Mati';
+        return 'Mati / Senyap';
     }
   }
 }
@@ -112,6 +119,34 @@ extension AlertSlotMeta on AlertSlot {
     }
   }
 
+  String get shortName {
+    switch (this) {
+      case AlertSlot.sahur:
+        return 'Sahur';
+      case AlertSlot.imsak:
+        return 'Imsak';
+      case AlertSlot.fajr:
+        return 'Subuh';
+      case AlertSlot.syuruk:
+        return 'Syuruk';
+      case AlertSlot.dhuhr:
+        return 'Zohor';
+      case AlertSlot.asr:
+        return 'Asar';
+      case AlertSlot.maghrib:
+        return 'Maghrib';
+      case AlertSlot.isha:
+        return 'Isyak';
+    }
+  }
+
+  bool get isFardhuSlot =>
+      this == AlertSlot.fajr ||
+      this == AlertSlot.dhuhr ||
+      this == AlertSlot.asr ||
+      this == AlertSlot.maghrib ||
+      this == AlertSlot.isha;
+
   String get prefKey => 'alert_mode_$name';
 
   AlertSoundMode get defaultMode {
@@ -137,11 +172,37 @@ class NotificationSettings {
   final AzanVoice selectedAzanVoice;
   final bool useDedicatedSubuhAzan;
 
+  /// Jika true (lalai): Azan & notifikasi menggunakan aliran `notification`
+  /// supaya apabila telefon dalam mod Silent/Vibrate, tiada bunyi keluar dan
+  /// hanya bergetar mengikut tetapan pengguna telefon.
+  final bool respectPhoneSilentMode;
+
+  /// Kawalan getaran (vibrate) notifikasi.
+  final bool enableVibration;
+
+  /// Kelantangan audio Azan (0.0 .. 1.0).
+  final double azanVolume;
+
+  /// Kelantangan notifikasi (0.0 .. 1.0).
+  final double notificationVolume;
+
+  /// Peringatan awal sebelum masuk waktu solat fardhu (0 = mati, atau 5/10/15 minit).
+  final int preReminderMinutes;
+
+  /// Gaya teks notifikasi: false = Lengkap, true = Ringkas.
+  final bool compactNotificationText;
+
   const NotificationSettings({
     required this.modes,
     this.sahurLeadMinutes = 30,
     this.selectedAzanVoice = AzanVoice.makkah,
     this.useDedicatedSubuhAzan = true,
+    this.respectPhoneSilentMode = true,
+    this.enableVibration = true,
+    this.azanVolume = 0.85,
+    this.notificationVolume = 0.75,
+    this.preReminderMinutes = 0,
+    this.compactNotificationText = false,
   });
 
   factory NotificationSettings.defaults() {
@@ -152,13 +213,18 @@ class NotificationSettings {
       sahurLeadMinutes: 30,
       selectedAzanVoice: AzanVoice.makkah,
       useDedicatedSubuhAzan: true,
+      respectPhoneSilentMode: true,
+      enableVibration: true,
+      azanVolume: 0.85,
+      notificationVolume: 0.75,
+      preReminderMinutes: 0,
+      compactNotificationText: false,
     );
   }
 
   AlertSoundMode modeFor(AlertSlot slot) => modes[slot] ?? slot.defaultMode;
 
   /// Menentukan bunyi Azan yang tepat bagi sesuatu [slot].
-  /// Subuh secara automatik menggunakan `azan_subuh` apabila [useDedicatedSubuhAzan] aktif.
   AzanVoice voiceForSlot(AlertSlot slot) {
     if (slot == AlertSlot.fajr && useDedicatedSubuhAzan) {
       return AzanVoice.subuh;
@@ -171,6 +237,12 @@ class NotificationSettings {
     int? sahurLeadMinutes,
     AzanVoice? selectedAzanVoice,
     bool? useDedicatedSubuhAzan,
+    bool? respectPhoneSilentMode,
+    bool? enableVibration,
+    double? azanVolume,
+    double? notificationVolume,
+    int? preReminderMinutes,
+    bool? compactNotificationText,
   }) {
     return NotificationSettings(
       modes: modes ?? Map<AlertSlot, AlertSoundMode>.from(this.modes),
@@ -178,14 +250,25 @@ class NotificationSettings {
       selectedAzanVoice: selectedAzanVoice ?? this.selectedAzanVoice,
       useDedicatedSubuhAzan:
           useDedicatedSubuhAzan ?? this.useDedicatedSubuhAzan,
+      respectPhoneSilentMode:
+          respectPhoneSilentMode ?? this.respectPhoneSilentMode,
+      enableVibration: enableVibration ?? this.enableVibration,
+      azanVolume: azanVolume ?? this.azanVolume,
+      notificationVolume: notificationVolume ?? this.notificationVolume,
+      preReminderMinutes: preReminderMinutes ?? this.preReminderMinutes,
+      compactNotificationText:
+          compactNotificationText ?? this.compactNotificationText,
     );
   }
 }
 
-/// Servis penjadualan notifikasi Azan tersuai (Makkah, Madinah, Subuh & Ringkas)
-/// dan waktu penting Puasa dalam zon masa rasmi `Asia/Kuala_Lumpur`.
+/// Servis penjadualan notifikasi Azan tersuai (Makkah, Madinah, Subuh & Ringkas),
+/// mod getar sahaja, peringatan awal, dan pematuhan mod Silent/Vibrate telefon
+/// dalam zon masa rasmi `Asia/Kuala_Lumpur`.
 class AzanNotificationService {
-  static const String _ringkasChannelId = 'noorsolat_azan_ringkas_v1';
+  static const String _ringkasNotifChannelId = 'mysolat_ringkas_notif_v2';
+  static const String _ringkasAlarmChannelId = 'mysolat_ringkas_alarm_v2';
+  static const String _vibrateOnlyChannelId = 'mysolat_vibrate_only_v2';
   static const String _ringkasRawResource = 'azan_ringkas';
   static const String _ringkasIosSound = 'azan_ringkas.caf';
 
@@ -227,18 +310,36 @@ class AzanNotificationService {
     }
   }
 
-  /// Mendaftarkan saluran notifikasi Android 8+ khusus bagi setiap fail audio Azan.
+  /// Mendaftarkan saluran notifikasi Android 8+ khusus bagi setiap suara Azan
+  /// (aliran `notification` yang patuh mod Silent/Vibrate telefon + aliran `alarm` pilihan).
   Future<void> _registerAndroidChannels(
     AndroidFlutterLocalNotificationsPlugin? androidPlugin,
   ) async {
     if (androidPlugin == null) return;
 
     for (final voice in AzanVoice.values) {
+      // 1. Aliran Notifikasi (Ikut Mod Telefon — senyap/getar bila telefon Silent/Vibrate)
       await androidPlugin.createNotificationChannel(
         AndroidNotificationChannel(
-          voice.androidChannelId,
-          voice.title,
-          description: 'Notifikasi waktu solat rasmi JAKIM (${voice.subtitle})',
+          voice.androidChannelId(respectPhoneSilentMode: true),
+          '${voice.title} (Ikut Mod Telefon)',
+          description:
+              'Azan mengikut tetapan bunyi/getar/senyap telefon (${voice.subtitle})',
+          importance: Importance.max,
+          playSound: true,
+          sound: RawResourceAndroidNotificationSound(voice.androidRawResource),
+          audioAttributesUsage: AudioAttributesUsage.notification,
+          enableVibration: true,
+        ),
+      );
+
+      // 2. Aliran Penggera (Opsyenal — tetap berbunyi walaupun telefon senyap)
+      await androidPlugin.createNotificationChannel(
+        AndroidNotificationChannel(
+          voice.androidChannelId(respectPhoneSilentMode: false),
+          '${voice.title} (Penggera)',
+          description:
+              'Azan penggera penuh walaupun telefon dalam mod senyap (${voice.subtitle})',
           importance: Importance.max,
           playSound: true,
           sound: RawResourceAndroidNotificationSound(voice.androidRawResource),
@@ -250,9 +351,23 @@ class AzanNotificationService {
 
     await androidPlugin.createNotificationChannel(
       const AndroidNotificationChannel(
-        _ringkasChannelId,
-        'Nada Ringkas Solat & Puasa',
-        description: 'Peringatan Takbir ringkas bagi Sahur, Imsak & Waktu Solat.',
+        _ringkasNotifChannelId,
+        'Nada Ringkas Solat & Puasa (Ikut Mod Telefon)',
+        description:
+            'Peringatan Takbir ringkas mengikut mod bunyi/getar telefon.',
+        importance: Importance.max,
+        playSound: true,
+        sound: RawResourceAndroidNotificationSound(_ringkasRawResource),
+        audioAttributesUsage: AudioAttributesUsage.notification,
+        enableVibration: true,
+      ),
+    );
+
+    await androidPlugin.createNotificationChannel(
+      const AndroidNotificationChannel(
+        _ringkasAlarmChannelId,
+        'Nada Ringkas Solat & Puasa (Penggera)',
+        description: 'Peringatan Takbir ringkas melalui saluran penggera.',
         importance: Importance.max,
         playSound: true,
         sound: RawResourceAndroidNotificationSound(_ringkasRawResource),
@@ -260,30 +375,74 @@ class AzanNotificationService {
         enableVibration: true,
       ),
     );
+
+    await androidPlugin.createNotificationChannel(
+      const AndroidNotificationChannel(
+        _vibrateOnlyChannelId,
+        'Notifikasi Getar Sahaja',
+        description: 'Peringatan waktu solat dengan getaran tanpa bunyi.',
+        importance: Importance.high,
+        playSound: false,
+        enableVibration: true,
+      ),
+    );
   }
 
-  /// Membina objek [NotificationDetails] dengan bunyi audio tersuai Android & iOS.
+  /// Membina objek [NotificationDetails] yang menghormati mod Silent/Vibrate telefon,
+  /// mod Getar Sahaja, dan bunyi audio Azan tersuai Android & iOS.
   static NotificationDetails buildNotificationDetails({
     required AlertSlot slot,
     required AlertSoundMode mode,
     required NotificationSettings settings,
   }) {
-    if (mode == AlertSoundMode.ringkas) {
-      return const NotificationDetails(
+    final respectSilent = settings.respectPhoneSilentMode;
+    final audioUsage = respectSilent
+        ? AudioAttributesUsage.notification
+        : AudioAttributesUsage.alarm;
+    final androidCategory = respectSilent
+        ? AndroidNotificationCategory.reminder
+        : AndroidNotificationCategory.alarm;
+
+    // Mod Getar Sahaja (tiada bunyi, hanya getar)
+    if (mode == AlertSoundMode.getar) {
+      return NotificationDetails(
         android: AndroidNotificationDetails(
-          _ringkasChannelId,
-          'Nada Ringkas Solat & Puasa',
+          _vibrateOnlyChannelId,
+          'Notifikasi Getar Sahaja',
+          channelDescription: 'Peringatan waktu solat dengan getaran tanpa bunyi.',
+          importance: Importance.high,
+          priority: Priority.high,
+          playSound: false,
+          enableVibration: settings.enableVibration,
+          category: AndroidNotificationCategory.reminder,
+        ),
+        iOS: const DarwinNotificationDetails(
+          presentAlert: true,
+          presentBadge: true,
+          presentSound: false,
+        ),
+      );
+    }
+
+    // Mod Nada Ringkas (Takbir 8 saat)
+    if (mode == AlertSoundMode.ringkas) {
+      return NotificationDetails(
+        android: AndroidNotificationDetails(
+          respectSilent ? _ringkasNotifChannelId : _ringkasAlarmChannelId,
+          respectSilent
+              ? 'Nada Ringkas Solat & Puasa (Ikut Mod Telefon)'
+              : 'Nada Ringkas Solat & Puasa (Penggera)',
           channelDescription:
               'Peringatan Takbir ringkas bagi Sahur, Imsak & Waktu Solat.',
           importance: Importance.max,
           priority: Priority.high,
           playSound: true,
-          sound: RawResourceAndroidNotificationSound(_ringkasRawResource),
-          audioAttributesUsage: AudioAttributesUsage.alarm,
-          enableVibration: true,
-          category: AndroidNotificationCategory.alarm,
+          sound: const RawResourceAndroidNotificationSound(_ringkasRawResource),
+          audioAttributesUsage: audioUsage,
+          enableVibration: settings.enableVibration,
+          category: androidCategory,
         ),
-        iOS: DarwinNotificationDetails(
+        iOS: const DarwinNotificationDetails(
           presentAlert: true,
           presentBadge: true,
           presentSound: true,
@@ -293,20 +452,23 @@ class AzanNotificationService {
       );
     }
 
+    // Mod Azan Penuh (Makkah / Madinah / Subuh Khas)
     final voice = settings.voiceForSlot(slot);
     return NotificationDetails(
       android: AndroidNotificationDetails(
-        voice.androidChannelId,
-        voice.title,
+        voice.androidChannelId(respectPhoneSilentMode: respectSilent),
+        respectSilent
+            ? '${voice.title} (Ikut Mod Telefon)'
+            : '${voice.title} (Penggera)',
         channelDescription:
             'Notifikasi waktu solat rasmi JAKIM (${voice.subtitle})',
         importance: Importance.max,
         priority: Priority.high,
         playSound: true,
         sound: RawResourceAndroidNotificationSound(voice.androidRawResource),
-        audioAttributesUsage: AudioAttributesUsage.alarm,
-        enableVibration: true,
-        category: AndroidNotificationCategory.alarm,
+        audioAttributesUsage: audioUsage,
+        enableVibration: settings.enableVibration,
+        category: androidCategory,
       ),
       iOS: DarwinNotificationDetails(
         presentAlert: true,
@@ -318,8 +480,8 @@ class AzanNotificationService {
     );
   }
 
-  /// Menjadualkan semula semua notifikasi Azan & Puasa untuk sehingga 7 hari
-  /// akan datang berdasarkan jadual rasmi JAKIM terkini dan kod zon semasa.
+  /// Menjadualkan semula semua notifikasi Azan, Peringatan Awal & Puasa
+  /// untuk sehingga 7 hari akan datang berdasarkan jadual rasmi JAKIM terkini.
   Future<int> rescheduleUpcoming({
     required List<DailyPrayerTime> upcomingDays,
     required NotificationSettings settings,
@@ -340,7 +502,9 @@ class AzanNotificationService {
     int scheduledCount = 0;
     int notifId = 1000;
 
-    final daysToSchedule = upcomingDays.take(7).toList();
+    // Jika peringatan awal aktif, hadkan kepada 5 hari supaya sentiasa bawah 64 notifikasi iOS
+    final maxDays = settings.preReminderMinutes > 0 ? 5 : 7;
+    final daysToSchedule = upcomingDays.take(maxDays).toList();
 
     for (final day in daysToSchedule) {
       final slotTimes = <AlertSlot, DateTime>{
@@ -362,6 +526,51 @@ class AzanNotificationService {
         final mode = settings.modeFor(slot);
 
         if (mode == AlertSoundMode.senyap) continue;
+
+        // 1. Peringatan Awal Sebelum Masuk Waktu Solat Fardhu (jika diaktifkan)
+        if (settings.preReminderMinutes > 0 && slot.isFardhuSlot) {
+          final preTime = timeMyt.subtract(
+            Duration(minutes: settings.preReminderMinutes),
+          );
+          if (preTime.isAfter(nowMyt)) {
+            final preTz = tz.TZDateTime(
+              _klLocation,
+              preTime.year,
+              preTime.month,
+              preTime.day,
+              preTime.hour,
+              preTime.minute,
+              preTime.second,
+            );
+            final preMode = mode == AlertSoundMode.getar
+                ? AlertSoundMode.getar
+                : AlertSoundMode.ringkas;
+            final preDetails = buildNotificationDetails(
+              slot: slot,
+              mode: preMode,
+              settings: settings,
+            );
+            try {
+              await _plugin.zonedSchedule(
+                notifId++,
+                '${settings.preReminderMinutes} minit lagi masuk ${slot.shortName} • ${day.zone}',
+                settings.compactNotificationText
+                    ? '${slot.shortName} pada ${MalaysiaTime.formatTime12h(timeMyt)} (${day.zone})'
+                    : 'Bersedia untuk solat ${slot.shortName} pada ${MalaysiaTime.formatTime12h(timeMyt)} bagi $zoneDisplayLabel.',
+                preTz,
+                preDetails,
+                androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+                uiLocalNotificationDateInterpretation:
+                    UILocalNotificationDateInterpretation.absoluteTime,
+              );
+              scheduledCount++;
+            } catch (e) {
+              debugPrint('Gagal jadual peringatan awal $slot: $e');
+            }
+          }
+        }
+
+        // 2. Notifikasi Tepat Masuk Waktu
         if (!timeMyt.isAfter(nowMyt)) continue;
 
         final scheduledTz = tz.TZDateTime(
@@ -374,12 +583,17 @@ class AzanNotificationService {
           timeMyt.second,
         );
 
-        final title = _buildTitle(slot, day.zone);
+        final title = _buildTitle(
+          slot,
+          day.zone,
+          compact: settings.compactNotificationText,
+        );
         final body = _buildBody(
           slot: slot,
           timeMyt: timeMyt,
           zoneLabel: zoneDisplayLabel,
           sahurLeadMinutes: settings.sahurLeadMinutes,
+          compact: settings.compactNotificationText,
         );
 
         final details = buildNotificationDetails(
@@ -409,31 +623,57 @@ class AzanNotificationService {
     return scheduledCount;
   }
 
-  Future<void> sendTestNotification({
+  /// Menguji notifikasi dengan mematuhi mod Silent/Vibrate telefon apabila
+  /// [settings.respectPhoneSilentMode] aktif.
+  Future<PhoneRingerMode> sendTestNotification({
     required String zoneLabel,
     required NotificationSettings settings,
   }) async {
     if (!_initialized) {
       await initialize();
     }
-    if (!_initialized) return;
+    final audioState = await AudioControlService.getAudioState();
+    if (!_initialized) return audioState.ringerMode;
+
+    final silentOverrideToVibrate = settings.respectPhoneSilentMode &&
+        audioState.ringerMode.isSilentOrVibrate;
+
+    final effectiveMode =
+        silentOverrideToVibrate ? AlertSoundMode.getar : AlertSoundMode.azan;
+
+    if (silentOverrideToVibrate && settings.enableVibration) {
+      await AudioControlService.vibrateOnce();
+    }
 
     final voice = settings.selectedAzanVoice;
     final details = buildNotificationDetails(
       slot: AlertSlot.dhuhr,
-      mode: AlertSoundMode.azan,
+      mode: effectiveMode,
       settings: settings,
     );
 
     await _plugin.show(
       9999,
-      'Ujian ${voice.title} • MySolat',
-      'Notifikasi audio tersuai (${voice.title}) untuk zon $zoneLabel sedia berfungsi.',
+      silentOverrideToVibrate
+          ? 'Ujian Mod Getar • MySolat'
+          : 'Ujian ${voice.title} • MySolat',
+      silentOverrideToVibrate
+          ? 'Telefon dalam mod Senyap/Getar — notifikasi hanya bergetar tanpa bunyi ($zoneLabel).'
+          : 'Notifikasi audio tersuai (${voice.title}) untuk zon $zoneLabel sedia berfungsi.',
       details,
     );
+
+    return audioState.ringerMode;
   }
 
-  static String _buildTitle(AlertSlot slot, String zoneCode) {
+  static String _buildTitle(
+    AlertSlot slot,
+    String zoneCode, {
+    required bool compact,
+  }) {
+    if (compact) {
+      return '${slot.shortName} • $zoneCode';
+    }
     switch (slot) {
       case AlertSlot.sahur:
         return 'Peringatan Sahur • $zoneCode';
@@ -459,8 +699,12 @@ class AzanNotificationService {
     required DateTime timeMyt,
     required String zoneLabel,
     required int sahurLeadMinutes,
+    required bool compact,
   }) {
     final t = MalaysiaTime.formatTime12h(timeMyt);
+    if (compact) {
+      return 'Waktu ${slot.shortName} pada $t ($zoneLabel)';
+    }
     switch (slot) {
       case AlertSlot.sahur:
         return 'Tinggal $sahurLeadMinutes minit lagi sebelum waktu Imsak ($zoneLabel). Jangan lupa niat puasa.';
