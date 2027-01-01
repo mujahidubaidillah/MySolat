@@ -88,6 +88,7 @@ import WidgetKit
       switch call.method {
       case "getAudioState":
         let session = AVAudioSession.sharedInstance()
+        try? session.setCategory(.ambient, options: [.mixWithOthers])
         try? session.setActive(true)
         let vol = Double(session.outputVolume)
         let ringerMode = vol <= 0.01 ? "silent" : "normal"

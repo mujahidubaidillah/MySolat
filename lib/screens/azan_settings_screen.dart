@@ -1005,6 +1005,8 @@ class _AzanSettingsScreenState extends State<AzanSettingsScreen> {
                                   size,
                                 );
                                 if (context.mounted) {
+                                  final isIos = Theme.of(context).platform ==
+                                      TargetPlatform.iOS;
                                   ScaffoldMessenger.of(context)
                                     ..hideCurrentSnackBar()
                                     ..showSnackBar(
@@ -1012,7 +1014,9 @@ class _AzanSettingsScreenState extends State<AzanSettingsScreen> {
                                         content: Text(
                                           pinned
                                               ? 'Permintaan semat widget ${size.title} (${state.widgetMode.label}) dihantar.'
-                                              : 'Tekan lama skrin utama telefon > Widgets > MySolat untuk tambah ${size.title}.',
+                                              : isIos
+                                                  ? 'Pada iPhone/iPad: tekan lama skrin utama > ketik + > cari MySolat untuk tambah widget.'
+                                                  : 'Tekan lama skrin utama telefon > Widgets > MySolat untuk tambah ${size.title}.',
                                         ),
                                         behavior: SnackBarBehavior.floating,
                                       ),
