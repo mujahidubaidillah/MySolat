@@ -602,10 +602,9 @@ class AzanNotificationService {
           settings: settings,
         );
 
-        final id = notifId++;
         try {
           await _plugin.zonedSchedule(
-            id,
+            notifId++,
             title,
             body,
             scheduledTz,
@@ -616,24 +615,7 @@ class AzanNotificationService {
           );
           scheduledCount++;
         } catch (e) {
-          // Jika kebenaran "Penggera & peringatan" (exact alarm) ditolak,
-          // jadualkan secara anggaran supaya azan tetap berbunyi.
-          debugPrint('Exact alarm gagal untuk $slot, guna mod anggaran: $e');
-          try {
-            await _plugin.zonedSchedule(
-              id,
-              title,
-              body,
-              scheduledTz,
-              details,
-              androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-              uiLocalNotificationDateInterpretation:
-                  UILocalNotificationDateInterpretation.absoluteTime,
-            );
-            scheduledCount++;
-          } catch (e2) {
-            debugPrint('Gagal jadual notifikasi $slot: $e2');
-          }
+          debugPrint('Gagal jadual notifikasi $slot: $e');
         }
       }
     }
