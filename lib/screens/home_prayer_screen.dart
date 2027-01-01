@@ -1,20 +1,29 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../core/theme/app_theme.dart';
 import '../core/utils/hijri_helper.dart';
 import '../core/utils/malaysia_time.dart';
+import '../data/doa_repository.dart';
 import '../models/daily_prayer_time.dart';
+import '../models/doa_item.dart';
 import '../models/fasting_info.dart';
 import '../providers/app_state_provider.dart';
 import '../services/azan_notification_service.dart';
+import '../widgets/islamic_malay_pattern.dart';
 import '../widgets/zone_picker_sheet.dart';
 
-/// Skrin Utama: Waktu Solat Rasmi JAKIM, Auto-GPS Zon & Kad Waktu Penting Berpuasa.
+/// Skrin Utama: Waktu Solat Rasmi JAKIM, Auto-GPS Zon, Waktu Puasa & Doa Hari Ini.
 class HomePrayerScreen extends StatelessWidget {
   final VoidCallback? onOpenFastingDuas;
+  final VoidCallback? onOpenAllDuas;
 
-  const HomePrayerScreen({super.key, this.onOpenFastingDuas});
+  const HomePrayerScreen({
+    super.key,
+    this.onOpenFastingDuas,
+    this.onOpenAllDuas,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -207,6 +216,21 @@ class HomePrayerScreen extends StatelessWidget {
               ),
             SliverToBoxAdapter(
               child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 6, 16, 12),
+                child: _DoaOfTheDayCard(
+                  doa: DoaRepository.doaOfTheDay(state.currentMyt),
+                  isFavorite: state.favoriteDoaIds.contains(
+                    DoaRepository.doaOfTheDay(state.currentMyt).id,
+                  ),
+                  onToggleFavorite: () => state.toggleFavoriteDoa(
+                    DoaRepository.doaOfTheDay(state.currentMyt).id,
+                  ),
+                  onOpenAllDuas: onOpenAllDuas,
+                ),
+              ),
+            ),
+            SliverToBoxAdapter(
+              child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
                 child: _SyncVerificationFooter(state: state),
               ),
@@ -257,26 +281,37 @@ class _HeroHeader extends StatelessWidget {
     final hijriText = fasting?.hijriDate.formatted ??
         HijriHelper.fromGregorianFallback(state.currentMyt).formatted;
 
-    return Container(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Color(0xFF043B2C),
-            AppTheme.emeraldDeep,
-            Color(0xFF0D7A5F),
-          ],
+    return ClipRRect(
+      borderRadius: const BorderRadius.vertical(bottom: Radius.circular(28)),
+      child: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              Color(0xFF043B2C),
+              AppTheme.emeraldDeep,
+              Color(0xFF0D7A5F),
+            ],
+          ),
         ),
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(28)),
-      ),
-      child: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(18, 12, 18, 22),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
+        child: Stack(
+          children: [
+            // Corak Islamik Bintang 8-Bucu & Songket / Pucuk Rebung Melayu halus
+            const Positioned.fill(
+              child: IslamicMalayPatternOverlay(
+                color: Color(0xFFFDE68A),
+                opacity: 0.085,
+                tileSize: 66,
+              ),
+            ),
+            SafeArea(
+              bottom: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(18, 12, 18, 22),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
               // Baris Atas: Logo MySolat + Lokasi Zon JAKIM + Auto-GPS
               Row(
                 children: [
@@ -543,6 +578,9 @@ class _HeroHeader extends StatelessWidget {
               ),
             ],
           ),
+        ),
+      ),
+          ],
         ),
       ),
     );
@@ -1149,6 +1187,208 @@ class _NoticeBanner extends StatelessWidget {
                 fontSize: 12.5,
                 fontWeight: FontWeight.w600,
               ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Kad "Doa Hari Ini" (Doa of the Day) yang bertukar automatik setiap hari
+/// dengan hiasan corak Islamik & motif Songket Melayu tradisional Malaysia.
+class _DoaOfTheDayCard extends StatelessWidget {
+  final DoaItem doa;
+  final bool isFavorite;
+  final VoidCallback onToggleFavorite;
+  final VoidCallback? onOpenAllDuas;
+
+  const _DoaOfTheDayCard({
+    required this.doa,
+    required this.isFavorite,
+    required this.onToggleFavorite,
+    this.onOpenAllDuas,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: Stack(
+        children: [
+          const Positioned.fill(
+            child: IslamicMalayPatternOverlay(
+              color: AppTheme.goldWarm,
+              opacity: 0.06,
+              tileSize: 58,
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          colors: [AppTheme.emeraldDeep, AppTheme.emeraldPrimary],
+                        ),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: const Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.auto_awesome_rounded,
+                            size: 13,
+                            color: Color(0xFFFDE68A),
+                          ),
+                          SizedBox(width: 5),
+                          Text(
+                            'DOA HARI INI',
+                            style: TextStyle(
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.6,
+                              color: Color(0xFFFDE68A),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Spacer(),
+                    IconButton(
+                      visualDensity: VisualDensity.compact,
+                      tooltip: 'Salin Doa Hari Ini',
+                      onPressed: () {
+                        final text =
+                            '${doa.title}\n\n${doa.arabic}\n\n${doa.rumi}\n\nMaksud: ${doa.translation}\n(${doa.reference})';
+                        Clipboard.setData(ClipboardData(text: text));
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text('${doa.title} disalin ke papan keratan.'),
+                            behavior: SnackBarBehavior.floating,
+                            duration: const Duration(seconds: 2),
+                          ),
+                        );
+                      },
+                      icon: const Icon(
+                        Icons.copy_rounded,
+                        size: 18,
+                        color: AppTheme.textSecondary,
+                      ),
+                    ),
+                    IconButton(
+                      visualDensity: VisualDensity.compact,
+                      tooltip: 'Simpan kegemaran',
+                      onPressed: onToggleFavorite,
+                      icon: Icon(
+                        isFavorite
+                            ? Icons.favorite_rounded
+                            : Icons.favorite_border_rounded,
+                        size: 20,
+                        color: isFavorite
+                            ? Colors.redAccent
+                            : AppTheme.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  doa.title,
+                  style: const TextStyle(
+                    fontSize: 15.5,
+                    fontWeight: FontWeight.w800,
+                    color: AppTheme.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                const MalayOrnamentDivider(),
+                const SizedBox(height: 10),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppTheme.emeraldSoft.withValues(alpha: 0.55),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: AppTheme.goldWarm.withValues(alpha: 0.25),
+                    ),
+                  ),
+                  child: Text(
+                    doa.arabic,
+                    textAlign: TextAlign.right,
+                    textDirection: TextDirection.rtl,
+                    style: AppTheme.arabicStyle(fontSize: 22),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  doa.rumi,
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    fontStyle: FontStyle.italic,
+                    fontWeight: FontWeight.w600,
+                    color: AppTheme.emeraldDeep,
+                    height: 1.4,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  doa.translation,
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    color: AppTheme.textPrimary,
+                    height: 1.45,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        doa.reference,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: AppTheme.textSecondary,
+                        ),
+                      ),
+                    ),
+                    if (onOpenAllDuas != null)
+                      TextButton.icon(
+                        onPressed: onOpenAllDuas,
+                        style: TextButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
+                          minimumSize: Size.zero,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                        icon: const Icon(Icons.menu_book_rounded, size: 15),
+                        label: const Text(
+                          'Semua Doa',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ],
             ),
           ),
         ],

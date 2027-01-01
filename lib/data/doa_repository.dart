@@ -217,5 +217,63 @@ class DoaRepository {
           'Dengan nama Allah yang tidak memudaratkan bersama nama-Nya sesuatu pun di bumi mahupun di langit, dan Dialah Yang Maha Mendengar lagi Maha Mengetahui.',
       reference: 'HR. Abu Daud (5088) & Tirmizi',
     ),
+    DoaItem(
+      id: 'doa_ilmu_rezeki_amal',
+      title: 'Doa Ilmu Bermanfaat & Rezeki Halal',
+      category: DoaCategory.pagiPetang,
+      arabic:
+          'اَللّٰهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا، وَرِزْقًا طَيِّبًا، وَعَمَلًا مُتَقَبَّلًا',
+      rumi:
+          'Allahumma inni as\'aluka \'ilman nafi\'an, wa rizqan thayyiban, wa \'amalan mutaqabbalan.',
+      translation:
+          'Ya Allah, sesungguhnya aku memohon kepada-Mu ilmu yang bermanfaat, rezeki yang baik (halal), dan amalan yang diterima.',
+      reference: 'HR. Ibn Majah (925) — Sahih',
+    ),
+    DoaItem(
+      id: 'doa_ketetapan_hati',
+      title: 'Doa Ketetapan Hati di Atas Agama',
+      category: DoaCategory.harian,
+      arabic:
+          'يَا مُقَلِّبَ الْقُلُوبِ ثَبِّتْ قَلْبِي عَلَى دِينِكَ',
+      rumi: 'Ya muqallibal-qulub, tsabbit qalbi \'ala dinik.',
+      translation:
+          'Wahai Tuhan yang membolak-balikkan hati, tetapkanlah hatiku di atas agama-Mu.',
+      reference: 'HR. Tirmizi (2140) — Sahih',
+    ),
+    DoaItem(
+      id: 'doa_kedua_ibu_bapa',
+      title: 'Doa Untuk Kedua Ibu Bapa',
+      category: DoaCategory.harian,
+      arabic:
+          'رَبِّ اغْفِرْ لِي وَلِوَالِدَيَّ وَارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا',
+      rumi:
+          'Rabbighfir li waliwalidayya warhamhuma kama rabbayani shaghira.',
+      translation:
+          'Wahai Tuhanku, ampunilah dosaku dan dosa kedua ibu bapaku, serta kasihanilah mereka sebagaimana mereka mendidikku sejak kecil.',
+      reference: 'Surah Al-Isra\': 24',
+    ),
+    DoaItem(
+      id: 'doa_dipermudah_urusan',
+      title: 'Doa Dipermudahkan Segala Urusan',
+      category: DoaCategory.harian,
+      arabic:
+          'رَبِّ اشْرَحْ لِي صَدْرِي، وَيَسِّرْ لِي أَمْرِي، وَاحْلُلْ عُقْدَةً مِنْ لِسَانِي، يَفْقَهُوا قَوْلِي',
+      rumi:
+          'Rabbisy-rah li shadri, wa yassir li amri, wahlul \'uqdatan min lisani, yafqahu qauli.',
+      translation:
+          'Wahai Tuhanku, lapangkanlah dadaku, mudahkanlah urusanku, dan lepaskanlah kekakuan daripada lidahku agar mereka memahami perkataanku.',
+      reference: 'Surah Taha: 25–28',
+    ),
   ];
+
+  /// Memilih satu "Doa Hari Ini" (Doa of the Day) secara automatik dan konsisten
+  /// sepanjang hari berdasarkan tarikh tempatan Malaysia, dan bertukar setiap hari!
+  static DoaItem doaOfTheDay(DateTime dateMyt) {
+    final dayEpoch =
+        DateTime.utc(dateMyt.year, dateMyt.month, dateMyt.day)
+            .difference(DateTime.utc(2025, 1, 1))
+            .inDays;
+    final idx = ((dayEpoch % allDuas.length) + allDuas.length) % allDuas.length;
+    return allDuas[idx];
+  }
 }

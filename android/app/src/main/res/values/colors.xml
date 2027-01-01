@@ -13,4 +13,5 @@
     <color name="widget_text_secondary">#526660</color>
     <color name="widget_fasting_accent">#FFF8E1</color>
     <color name="widget_fasting_accent_text">#8D5B00</color>
+    <color name="widget_pattern_tint">#0B6E53</color>
 </resources>

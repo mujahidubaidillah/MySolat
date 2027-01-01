@@ -373,6 +373,11 @@ void main() {
         expect(d.rumi.trim(), isNotEmpty);
         expect(d.translation.trim(), isNotEmpty);
       }
+      final day1Morning = DoaRepository.doaOfTheDay(DateTime(2027, 1, 1, 6, 0));
+      final day1Night = DoaRepository.doaOfTheDay(DateTime(2027, 1, 1, 22, 0));
+      final day2 = DoaRepository.doaOfTheDay(DateTime(2027, 1, 2, 6, 0));
+      expect(day1Morning.id, day1Night.id);
+      expect(day1Morning.id, isNot(day2.id));
     });
     test('maps custom Azan audio files accurately for Android and iOS', () {
       final makkahSettings = NotificationSettings.defaults();

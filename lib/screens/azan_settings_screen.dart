@@ -913,7 +913,7 @@ class _AzanSettingsScreenState extends State<AzanSettingsScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'MySolat Malaysia (v1.0.3)',
+                          'MySolat Malaysia (v1.0.4)',
                           style: TextStyle(
                             fontSize: 14.5,
                             fontWeight: FontWeight.w800,

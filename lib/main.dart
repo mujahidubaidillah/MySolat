@@ -84,6 +84,12 @@ class _MainShellScreenState extends State<MainShellScreen>
             _selectedIndex = 2;
           });
         },
+        onOpenAllDuas: () {
+          setState(() {
+            _doaInitialCategory = null;
+            _selectedIndex = 2;
+          });
+        },
       ),
       const QiblaCompassScreen(),
       DoaScreen(initialCategory: _doaInitialCategory),

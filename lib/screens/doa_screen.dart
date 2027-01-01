@@ -179,9 +179,13 @@ class _DoaScreenState extends State<DoaScreen> {
                     itemBuilder: (context, index) {
                       final doa = filtered[index];
                       final isFav = state.favoriteDoaIds.contains(doa.id);
+                      final isTodayPick =
+                          DoaRepository.doaOfTheDay(state.currentMyt).id ==
+                              doa.id;
                       return _DoaCard(
                         doa: doa,
                         isFavorite: isFav,
+                        isDoaOfTheDay: isTodayPick,
                         arabicFontSize: state.arabicFontSize,
                         onToggleFavorite: () => state.toggleFavoriteDoa(doa.id),
                         onCopy: () {
@@ -259,6 +263,7 @@ class _FilterChip extends StatelessWidget {
 class _DoaCard extends StatelessWidget {
   final DoaItem doa;
   final bool isFavorite;
+  final bool isDoaOfTheDay;
   final double arabicFontSize;
   final VoidCallback onToggleFavorite;
   final VoidCallback onCopy;
@@ -266,6 +271,7 @@ class _DoaCard extends StatelessWidget {
   const _DoaCard({
     required this.doa,
     required this.isFavorite,
+    this.isDoaOfTheDay = false,
     required this.arabicFontSize,
     required this.onToggleFavorite,
     required this.onCopy,
@@ -287,27 +293,52 @@ class _DoaCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 3,
-                        ),
-                        decoration: BoxDecoration(
-                          color: isPuasa
-                              ? AppTheme.goldSoft
-                              : AppTheme.emeraldSoft,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text(
-                          doa.category.label,
-                          style: TextStyle(
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.w700,
-                            color: isPuasa
-                                ? const Color(0xFF9A6700)
-                                : AppTheme.emeraldDeep,
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 4,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: isPuasa
+                                  ? AppTheme.goldSoft
+                                  : AppTheme.emeraldSoft,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              doa.category.label,
+                              style: TextStyle(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w700,
+                                color: isPuasa
+                                    ? const Color(0xFF9A6700)
+                                    : AppTheme.emeraldDeep,
+                              ),
+                            ),
                           ),
-                        ),
+                          if (isDoaOfTheDay)
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 3,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppTheme.emeraldDeep,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: const Text(
+                                'DOA HARI INI',
+                                style: TextStyle(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w800,
+                                  color: Color(0xFFFDE68A),
+                                ),
+                              ),
+                            ),
+                        ],
                       ),
                       const SizedBox(height: 6),
                       Text(

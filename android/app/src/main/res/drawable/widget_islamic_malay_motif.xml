@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Corak Geometri Bintang 8-Bucu Islamik (Rub el Hizb) & Motif Songket / Pucuk Rebung Melayu Malaysia -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp"
+    android:height="200dp"
+    android:viewportWidth="320"
+    android:viewportHeight="200">
+
+    <!-- Bintang 8-Bucu Islamik Sudut Kiri Atas -->
+    <path
+        android:pathData="M24,6 L42,24 L24,42 L6,24 Z M11,11 L37,11 L37,37 L11,37 Z"
+        android:strokeColor="@color/widget_pattern_tint"
+        android:strokeAlpha="0.16"
+        android:strokeWidth="1.2" />
+    <path
+        android:pathData="M24,16 L32,24 L24,32 L16,24 Z"
+        android:fillColor="@color/widget_pattern_tint"
+        android:fillAlpha="0.08" />
+
+    <!-- Bintang 8-Bucu Islamik Sudut Kanan Atas -->
+    <path
+        android:pathData="M296,6 L314,24 L296,42 L278,24 Z M283,11 L309,11 L309,37 L283,37 Z"
+        android:strokeColor="@color/widget_pattern_tint"
+        android:strokeAlpha="0.16"
+        android:strokeWidth="1.2" />
+    <path
+        android:pathData="M296,16 L304,24 L296,32 L288,24 Z"
+        android:fillColor="@color/widget_pattern_tint"
+        android:fillAlpha="0.08" />
+
+    <!-- Bintang 8-Bucu Islamik Sudut Kiri Bawah -->
+    <path
+        android:pathData="M24,158 L42,176 L24,194 L6,176 Z M11,163 L37,163 L37,189 L11,189 Z"
+        android:strokeColor="@color/widget_pattern_tint"
+        android:strokeAlpha="0.14"
+        android:strokeWidth="1.2" />
+
+    <!-- Bintang 8-Bucu Islamik Sudut Kanan Bawah -->
+    <path
+        android:pathData="M296,158 L314,176 L296,194 L278,176 Z M283,163 L309,163 L309,189 L283,189 Z"
+        android:strokeColor="@color/widget_pattern_tint"
+        android:strokeAlpha="0.14"
+        android:strokeWidth="1.2" />
+
+    <!-- Corak Bunga Songket Melayu (Ketupat Tengah Halus) -->
+    <path
+        android:pathData="M160,64 L196,100 L160,136 L124,100 Z M135,75 L185,75 L185,125 L135,125 Z"
+        android:strokeColor="@color/widget_pattern_tint"
+        android:strokeAlpha="0.09"
+        android:strokeWidth="1.1" />
+    <path
+        android:pathData="M160,84 L176,100 L160,116 L144,100 Z"
+        android:fillColor="@color/widget_pattern_tint"
+        android:fillAlpha="0.05" />
+
+    <!-- Jalur Motif Pucuk Rebung Tradisional Melayu (Atas) -->
+    <path
+        android:pathData="M48,2 L58,10 L68,2 L78,10 L88,2 L98,10 L108,2 L118,10 L128,2 L138,10 L148,2 L158,10 L168,2 L178,10 L188,2 L198,10 L208,2 L218,10 L228,2 L238,10 L248,2 L258,10 L268,2"
+        android:strokeColor="@color/widget_pattern_tint"
+        android:strokeAlpha="0.15"
+        android:strokeWidth="1.0" />
+
+    <!-- Jalur Motif Pucuk Rebung Tradisional Melayu (Bawah) -->
+    <path
+        android:pathData="M48,198 L58,190 L68,198 L78,190 L88,198 L98,190 L108,198 L118,190 L128,198 L138,190 L148,198 L158,190 L168,198 L178,190 L188,198 L198,190 L208,198 L218,190 L228,198 L238,190 L248,198 L258,190 L268,198"
+        android:strokeColor="@color/widget_pattern_tint"
+        android:strokeAlpha="0.15"
+        android:strokeWidth="1.0" />
+</vector>
