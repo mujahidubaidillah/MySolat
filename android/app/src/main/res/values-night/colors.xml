@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Sandaran Mod Gelap (Android 11 dan ke bawah) -->
+    <color name="widget_bg">#121917</color>
+    <color name="widget_card_bg">#1B2522</color>
+    <color name="widget_card_border">#2A3A35</color>
+    <color name="widget_active_bg">#34D399</color>
+    <color name="widget_active_text">#042F24</color>
+    <color name="widget_active_subtext">#064E3B</color>
+    <color name="widget_badge_bg">#103D30</color>
+    <color name="widget_badge_text">#A7F3D0</color>
+    <color name="widget_text_primary">#ECFDF5</color>
+    <color name="widget_text_secondary">#9FB4AD</color>
+    <color name="widget_fasting_accent">#2D2612</color>
+    <color name="widget_fasting_accent_text">#FDE68A</color>
+</resources>

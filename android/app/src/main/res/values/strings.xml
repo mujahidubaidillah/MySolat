@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_compact_label">MySolat Kompak (Semua Waktu + Imsak &amp; Dhuha)</string>
+    <string name="widget_compact_desc">Paparan padat 4x2 dengan semua 8 waktu solat JAKIM (termasuk Imsak &amp; Dhuha), sorotan waktu semasa &amp; warna ikut tema telefon.</string>
+
+    <string name="widget_medium_label">MySolat Sederhana (Jadual 8 Waktu JAKIM)</string>
+    <string name="widget_medium_desc">Paparan 4x3 lengkap dengan zon JAKIM, tarikh Hijri, waktu semasa &amp; seterusnya serta semua waktu termasuk Imsak &amp; Dhuha.</string>
+
+    <string name="widget_large_label">MySolat Penuh + Puasa (Jadual Lengkap)</string>
+    <string name="widget_large_desc">Paparan 4x4 penuh dengan jalur waktu berpuasa (Imsak, Subuh, Berbuka) &amp; senarai lengkap 8 waktu solat JAKIM.</string>
+</resources>

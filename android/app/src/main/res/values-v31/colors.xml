@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12+ Material You Dynamic Color (Mod Cerah — ikut warna UI telefon pengguna) -->
+    <color name="widget_bg">@android:color/system_neutral1_10</color>
+    <color name="widget_card_bg">@android:color/system_neutral1_0</color>
+    <color name="widget_card_border">@android:color/system_neutral2_200</color>
+    <color name="widget_active_bg">@android:color/system_accent1_600</color>
+    <color name="widget_active_text">@android:color/system_neutral1_0</color>
+    <color name="widget_active_subtext">@android:color/system_accent1_100</color>
+    <color name="widget_badge_bg">@android:color/system_accent1_100</color>
+    <color name="widget_badge_text">@android:color/system_accent1_800</color>
+    <color name="widget_text_primary">@android:color/system_neutral1_900</color>
+    <color name="widget_text_secondary">@android:color/system_neutral2_600</color>
+    <color name="widget_fasting_accent">@android:color/system_accent2_100</color>
+    <color name="widget_fasting_accent_text">@android:color/system_accent2_800</color>
+</resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Sandaran Mod Cerah (Android 11 dan ke bawah) -->
+    <color name="widget_bg">#F6F9F7</color>
+    <color name="widget_card_bg">#FFFFFF</color>
+    <color name="widget_card_border">#DCE7E2</color>
+    <color name="widget_active_bg">#0B6E53</color>
+    <color name="widget_active_text">#FFFFFF</color>
+    <color name="widget_active_subtext">#D1FAE5</color>
+    <color name="widget_badge_bg">#E6F4EF</color>
+    <color name="widget_badge_text">#064E3B</color>
+    <color name="widget_text_primary">#122620</color>
+    <color name="widget_text_secondary">#526660</color>
+    <color name="widget_fasting_accent">#FFF8E1</color>
+    <color name="widget_fasting_accent_text">#8D5B00</color>
+</resources>
